@@ -32,6 +32,10 @@ from module_network.controller.network_device_controller import (
     ipConflictController, deviceConnectionController, scheduledTaskController,
     networkDashboardController
 )
+from module_network.controller.ip_mac_apply_controller import ipMacApplyController, ipMacBindController
+from module_network.controller.device_ledger_controller import (
+    roomController, cabinetController, deviceLedgerController, maintenanceController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -67,6 +71,12 @@ admin_controllers = [
     {'router': ipConflictController, 'tags': ['网络管理-IP冲突']},
     {'router': deviceConnectionController, 'tags': ['网络管理-设备连接']},
     {'router': scheduledTaskController, 'tags': ['网络管理-定时任务']},
+    {'router': ipMacApplyController, 'tags': ['网络管理-IP/MAC申请']},
+    {'router': ipMacBindController, 'tags': ['网络管理-IP/MAC绑定']},
+    {'router': roomController, 'tags': ['网络管理-机房管理']},
+    {'router': cabinetController, 'tags': ['网络管理-机柜管理']},
+    {'router': deviceLedgerController, 'tags': ['网络管理-设备台账']},
+    {'router': maintenanceController, 'tags': ['网络管理-维护记录']},
 ]
 
 app_controllers = [

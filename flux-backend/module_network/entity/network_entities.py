@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, Text
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, Text, Date, DECIMAL
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from config.database import Base, BaseMixin
@@ -199,3 +199,157 @@ class SystemSetting(Base):
     setting_value = Column(String(500), comment="设置值")
     description = Column(String(200), nullable=True, comment="描述")
     update_time = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment="更新时间")
+
+
+class IpMacApply(Base):
+    """IP/MAC地址申请表"""
+    __tablename__ = "net_ip_mac_apply"
+
+    id = Column(Integer, primary_key=True, index=True, comment="申请ID")
+    apply_no = Column(String(50), unique=True, index=True, comment="申请编号")
+    apply_type = Column(String(20), comment="申请类型: ip_only, mac_only, ip_mac_bind")
+    ip_address = Column(String(50), nullable=True, comment="申请IP地址")
+    mac_address = Column(String(50), nullable=True, comment="申请MAC地址")
+    device_name = Column(String(100), nullable=True, comment="设备名称")
+    device_location = Column(String(200), nullable=True, comment="设备位置")
+    apply_reason = Column(Text, nullable=True, comment="申请原因")
+    apply_user_id = Column(Integer, nullable=True, comment="申请人ID")
+    apply_user_name = Column(String(64), nullable=True, comment="申请人姓名")
+    apply_time = Column(DateTime, default=datetime.utcnow, comment="申请时间")
+    status = Column(String(20), default='pending', comment="状态: pending, approved, rejected, cancelled")
+    approve_user_id = Column(Integer, nullable=True, comment="审批人ID")
+    approve_user_name = Column(String(64), nullable=True, comment="审批人姓名")
+    approve_time = Column(DateTime, nullable=True, comment="审批时间")
+    approve_remark = Column(Text, nullable=True, comment="审批备注")
+    create_time = Column(DateTime, default=datetime.utcnow, comment="创建时间")
+    update_time = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment="更新时间")
+
+
+class IpMacBind(Base):
+    """IP/MAC绑定表"""
+    __tablename__ = "net_ip_mac_bind"
+
+    id = Column(Integer, primary_key=True, index=True, comment="绑定ID")
+    ip_address = Column(String(50), index=True, comment="IP地址")
+    mac_address = Column(String(50), index=True, comment="MAC地址")
+    device_name = Column(String(100), nullable=True, comment="设备名称")
+    device_location = Column(String(200), nullable=True, comment="设备位置")
+    vlan_id = Column(Integer, nullable=True, comment="VLAN ID")
+    switch_id = Column(Integer, nullable=True, comment="交换机ID")
+    switch_port = Column(String(50), nullable=True, comment="交换机端口")
+    bind_type = Column(String(20), default='static', comment="绑定类型: static, dynamic")
+    status = Column(String(20), default='active', comment="状态: active, inactive")
+    apply_id = Column(Integer, nullable=True, comment="关联申请ID")
+    remark = Column(Text, nullable=True, comment="备注")
+    create_by = Column(String(64), nullable=True, comment="创建者")
+    create_time = Column(DateTime, default=datetime.utcnow, comment="创建时间")
+    update_by = Column(String(64), nullable=True, comment="更新者")
+    update_time = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment="更新时间")
+
+
+class Room(Base):
+    """机房/区域表"""
+    __tablename__ = "net_room"
+
+    id = Column(Integer, primary_key=True, index=True, comment="机房ID")
+    name = Column(String(100), comment="机房名称")
+    code = Column(String(50), unique=True, index=True, comment="机房编码")
+    location = Column(String(200), nullable=True, comment="机房位置")
+    floor = Column(String(20), nullable=True, comment="楼层")
+    area = Column(DECIMAL(10, 2), nullable=True, comment="面积(平方米)")
+    temperature = Column(DECIMAL(5, 2), nullable=True, comment="温度(℃)")
+    humidity = Column(DECIMAL(5, 2), nullable=True, comment="湿度(%)")
+    power_capacity = Column(DECIMAL(10, 2), nullable=True, comment="电力容量(KW)")
+    contact_person = Column(String(64), nullable=True, comment="联系人")
+    contact_phone = Column(String(20), nullable=True, comment="联系电话")
+    status = Column(String(20), default='active', comment="状态: active, inactive, maintenance")
+    description = Column(Text, nullable=True, comment="描述")
+    create_by = Column(String(64), nullable=True, comment="创建者")
+    create_time = Column(DateTime, default=datetime.utcnow, comment="创建时间")
+    update_by = Column(String(64), nullable=True, comment="更新者")
+    update_time = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment="更新时间")
+
+
+class Cabinet(Base):
+    """机柜表"""
+    __tablename__ = "net_cabinet"
+
+    id = Column(Integer, primary_key=True, index=True, comment="机柜ID")
+    name = Column(String(100), comment="机柜名称")
+    code = Column(String(50), unique=True, index=True, comment="机柜编码")
+    room_id = Column(Integer, ForeignKey("net_room.id"), comment="所属机房ID")
+    row_no = Column(String(20), nullable=True, comment="排号")
+    col_no = Column(String(20), nullable=True, comment="列号")
+    position_x = Column(DECIMAL(10, 2), nullable=True, comment="X坐标")
+    position_y = Column(DECIMAL(10, 2), nullable=True, comment="Y坐标")
+    total_u = Column(Integer, default=42, comment="总U数")
+    used_u = Column(Integer, default=0, comment="已用U数")
+    power_capacity = Column(DECIMAL(10, 2), nullable=True, comment="电力容量(KW)")
+    power_used = Column(DECIMAL(10, 2), default=0, comment="已用电力(KW)")
+    status = Column(String(20), default='active', comment="状态: active, inactive, full")
+    description = Column(Text, nullable=True, comment="描述")
+    create_by = Column(String(64), nullable=True, comment="创建者")
+    create_time = Column(DateTime, default=datetime.utcnow, comment="创建时间")
+    update_by = Column(String(64), nullable=True, comment="更新者")
+    update_time = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment="更新时间")
+
+    # 关联
+    room = relationship("Room")
+
+
+class DeviceLedger(Base):
+    """设备台账表"""
+    __tablename__ = "net_device_ledger"
+
+    id = Column(Integer, primary_key=True, index=True, comment="台账ID")
+    device_id = Column(Integer, nullable=True, comment="关联网络设备ID")
+    asset_code = Column(String(50), unique=True, index=True, nullable=True, comment="资产编号")
+    device_name = Column(String(100), comment="设备名称")
+    device_type = Column(String(50), comment="设备类型: switch, router, firewall, server, other")
+    brand = Column(String(100), nullable=True, comment="品牌")
+    model = Column(String(100), nullable=True, comment="型号")
+    serial_number = Column(String(100), nullable=True, comment="序列号")
+    firmware_version = Column(String(100), nullable=True, comment="固件版本")
+    ip_address = Column(String(50), nullable=True, comment="管理IP")
+    mac_address = Column(String(50), nullable=True, comment="MAC地址")
+    cabinet_id = Column(Integer, ForeignKey("net_cabinet.id"), nullable=True, comment="所在机柜ID")
+    start_u = Column(Integer, nullable=True, comment="起始U位")
+    end_u = Column(Integer, nullable=True, comment="结束U位")
+    power_consumption = Column(DECIMAL(10, 2), nullable=True, comment="功耗(W)")
+    purchase_date = Column(Date, nullable=True, comment="采购日期")
+    warranty_date = Column(Date, nullable=True, comment="保修到期日")
+    supplier = Column(String(200), nullable=True, comment="供应商")
+    purchase_price = Column(DECIMAL(12, 2), nullable=True, comment="采购价格")
+    depreciation_rate = Column(DECIMAL(5, 2), nullable=True, comment="折旧率(%)")
+    current_value = Column(DECIMAL(12, 2), nullable=True, comment="当前价值")
+    status = Column(String(20), default='in_use', comment="状态: in_use, idle, maintenance, scrapped")
+    responsible_user_id = Column(Integer, nullable=True, comment="负责人ID")
+    responsible_user_name = Column(String(64), nullable=True, comment="负责人姓名")
+    remark = Column(Text, nullable=True, comment="备注")
+    create_by = Column(String(64), nullable=True, comment="创建者")
+    create_time = Column(DateTime, default=datetime.utcnow, comment="创建时间")
+    update_by = Column(String(64), nullable=True, comment="更新者")
+    update_time = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment="更新时间")
+
+    # 关联
+    cabinet = relationship("Cabinet")
+
+
+class DeviceMaintenance(Base):
+    """设备维护记录表"""
+    __tablename__ = "net_device_maintenance"
+
+    id = Column(Integer, primary_key=True, index=True, comment="记录ID")
+    device_ledger_id = Column(Integer, ForeignKey("net_device_ledger.id"), comment="设备台账ID")
+    maintenance_type = Column(String(20), comment="维护类型: repair, upgrade, inspection, other")
+    maintenance_date = Column(Date, comment="维护日期")
+    maintenance_user = Column(String(64), nullable=True, comment="维护人员")
+    description = Column(Text, nullable=True, comment="维护描述")
+    result = Column(String(20), nullable=True, comment="结果: success, failed, pending")
+    cost = Column(DECIMAL(12, 2), nullable=True, comment="维护费用")
+    next_maintenance_date = Column(Date, nullable=True, comment="下次维护日期")
+    create_by = Column(String(64), nullable=True, comment="创建者")
+    create_time = Column(DateTime, default=datetime.utcnow, comment="创建时间")
+
+    # 关联
+    device_ledger = relationship("DeviceLedger")
