@@ -47,6 +47,10 @@ from module_network.controller.advanced_controller import (
     deviceGroupController, batchCommandController, userCommandController,
     deviceTagController, configVersionController
 )
+from module_network.controller.snmp_trap_workflow_controller import (
+    snmpTrapController, configTemplateController, workflowController,
+    performanceController, eventLogController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -101,6 +105,11 @@ admin_controllers = [
     {'router': userCommandController, 'tags': ['网络管理-自定义命令']},
     {'router': deviceTagController, 'tags': ['网络管理-设备标签']},
     {'router': configVersionController, 'tags': ['网络管理-配置版本']},
+    {'router': snmpTrapController, 'tags': ['网络管理-SNMP Trap']},
+    {'router': configTemplateController, 'tags': ['网络管理-配置模板']},
+    {'router': workflowController, 'tags': ['网络管理-自动化工作流']},
+    {'router': performanceController, 'tags': ['网络管理-性能监控']},
+    {'router': eventLogController, 'tags': ['网络管理-事件日志']},
 ]
 
 app_controllers = [
