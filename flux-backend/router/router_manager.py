@@ -72,6 +72,9 @@ from module_network.controller.digital_twin_intent_controller import (
     digitalTwinController, intentController, closedLoopController,
     sparePartController, vendorController
 )
+from module_network.controller.sla_qos_nat_vpn_lb_controller import (
+    slaController, qosController, natController, vpnController, loadBalanceController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -162,6 +165,11 @@ admin_controllers = [
     {'router': closedLoopController, 'tags': ['网络管理-闭环自动化']},
     {'router': sparePartController, 'tags': ['网络管理-备件管理']},
     {'router': vendorController, 'tags': ['网络管理-供应商管理']},
+    {'router': slaController, 'tags': ['网络管理-SLA管理']},
+    {'router': qosController, 'tags': ['网络管理-QoS管理']},
+    {'router': natController, 'tags': ['网络管理-NAT管理']},
+    {'router': vpnController, 'tags': ['网络管理-VPN管理']},
+    {'router': loadBalanceController, 'tags': ['网络管理-负载均衡']},
 ]
 
 app_controllers = [
