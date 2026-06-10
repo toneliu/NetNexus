@@ -78,6 +78,10 @@ from module_network.controller.sla_qos_nat_vpn_lb_controller import (
 from module_network.controller.policy_compliance_lifecycle_controller import (
     securityPolicyController, compliancePolicyController, ipLifecycleController, orchestrationController
 )
+from module_network.controller.traffic_analysis_config_git_controller import (
+    trafficAnalysisController, configGitController, testAutomationController,
+    docGeneratorController, advancedReportController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -177,6 +181,11 @@ admin_controllers = [
     {'router': compliancePolicyController, 'tags': ['网络管理-合规管理']},
     {'router': ipLifecycleController, 'tags': ['网络管理-IP生命周期']},
     {'router': orchestrationController, 'tags': ['网络管理-自动化编排']},
+    {'router': trafficAnalysisController, 'tags': ['网络管理-流量分析']},
+    {'router': configGitController, 'tags': ['网络管理-配置版本控制']},
+    {'router': testAutomationController, 'tags': ['网络管理-自动化测试']},
+    {'router': docGeneratorController, 'tags': ['网络管理-文档生成']},
+    {'router': advancedReportController, 'tags': ['网络管理-高级报表']},
 ]
 
 app_controllers = [
