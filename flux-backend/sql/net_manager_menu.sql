@@ -1,3 +1,6 @@
+SET NAMES utf8mb4;
+SET CHARACTER SET utf8mb4;
+
 -- 网络管理模块菜单数据
 
 -- 一级菜单：网络管理
