@@ -118,6 +118,11 @@ from module_network.controller.config_diff_diagnostic_controller import (
 from module_network.controller.enhanced_monitoring_controller import (
     portStatusController, alertRuleEngineController, backupStrategyController, performanceReportController
 )
+from module_network.controller.config_management_enhanced_controller import (
+    configTemplateLibraryController, configSnippetLibraryController,
+    firmwareUpgradePlanController, monitorDashboardController,
+    batchConfigJobController, documentEnhancedController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -272,6 +277,12 @@ admin_controllers = [
     {'router': alertRuleEngineController, 'tags': ['网络管理-告警规则']},
     {'router': backupStrategyController, 'tags': ['网络管理-备份策略']},
     {'router': performanceReportController, 'tags': ['网络管理-性能报告']},
+    {'router': configTemplateLibraryController, 'tags': ['网络管理-配置模板库']},
+    {'router': configSnippetLibraryController, 'tags': ['网络管理-配置片段库']},
+    {'router': firmwareUpgradePlanController, 'tags': ['网络管理-固件升级计划']},
+    {'router': monitorDashboardController, 'tags': ['网络管理-监控大屏']},
+    {'router': batchConfigJobController, 'tags': ['网络管理-批量配置任务']},
+    {'router': documentEnhancedController, 'tags': ['网络管理-网络文档']},
 ]
 
 app_controllers = [
