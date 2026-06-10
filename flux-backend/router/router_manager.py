@@ -91,6 +91,10 @@ from module_network.controller.device_lifecycle_compliance_controller import (
     performanceRecommendationController, vendorAdapterController,
     changeWindowController, maintenanceCalendarController
 )
+from module_network.controller.automation_engine_controller import (
+    automationEngineController, configTemplateController,
+    securityAuditController, networkBaselineController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -208,6 +212,10 @@ admin_controllers = [
     {'router': vendorAdapterController, 'tags': ['网络管理-厂商适配器']},
     {'router': changeWindowController, 'tags': ['网络管理-变更窗口']},
     {'router': maintenanceCalendarController, 'tags': ['网络管理-维护日历']},
+    {'router': automationEngineController, 'tags': ['网络管理-自动化引擎']},
+    {'router': configTemplateController, 'tags': ['网络管理-配置模板管理']},
+    {'router': securityAuditController, 'tags': ['网络管理-安全审计']},
+    {'router': networkBaselineController, 'tags': ['网络管理-网络基线']},
 ]
 
 app_controllers = [
