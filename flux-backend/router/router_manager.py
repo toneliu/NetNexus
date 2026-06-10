@@ -68,6 +68,10 @@ from module_network.controller.health_audit_integration_controller import (
     healthScoreController, predictiveMaintenanceController, autoRemediationController,
     auditTrailController, integrationController, benchmarkController
 )
+from module_network.controller.digital_twin_intent_controller import (
+    digitalTwinController, intentController, closedLoopController,
+    sparePartController, vendorController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -153,6 +157,11 @@ admin_controllers = [
     {'router': auditTrailController, 'tags': ['网络管理-审计追踪']},
     {'router': integrationController, 'tags': ['网络管理-集成管理']},
     {'router': benchmarkController, 'tags': ['网络管理-基准测试']},
+    {'router': digitalTwinController, 'tags': ['网络管理-数字孪生']},
+    {'router': intentController, 'tags': ['网络管理-意图网络']},
+    {'router': closedLoopController, 'tags': ['网络管理-闭环自动化']},
+    {'router': sparePartController, 'tags': ['网络管理-备件管理']},
+    {'router': vendorController, 'tags': ['网络管理-供应商管理']},
 ]
 
 app_controllers = [
