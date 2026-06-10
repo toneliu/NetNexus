@@ -54,6 +54,9 @@ from module_network.controller.snmp_trap_workflow_controller import (
 from module_network.controller.vlan_acl_firmware_controller import (
     vlanController, aclController, firmwareController, complianceController, bandwidthReportController
 )
+from module_network.controller.ipam_change_doc_controller import (
+    ipamController, changeController, documentController, configDiffController, dashboardWidgetController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -118,6 +121,11 @@ admin_controllers = [
     {'router': firmwareController, 'tags': ['网络管理-固件管理']},
     {'router': complianceController, 'tags': ['网络管理-合规检查']},
     {'router': bandwidthReportController, 'tags': ['网络管理-带宽报表']},
+    {'router': ipamController, 'tags': ['网络管理-IPAM管理']},
+    {'router': changeController, 'tags': ['网络管理-变更管理']},
+    {'router': documentController, 'tags': ['网络管理-网络文档']},
+    {'router': configDiffController, 'tags': ['网络管理-配置差异']},
+    {'router': dashboardWidgetController, 'tags': ['网络管理-仪表板组件']},
 ]
 
 app_controllers = [
