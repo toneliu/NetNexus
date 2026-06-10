@@ -27,6 +27,11 @@ from module_app.controller.app_login_controller import appLoginController
 from module_gen.controller.gen_controller import gen1Controller
 from module_website.controller.home_controller import homeRouter
 from module_admin.controller.switch_controller import switchController
+from module_network.controller.network_device_controller import (
+    networkDeviceController, networkHostController, ipPoolController,
+    ipConflictController, deviceConnectionController, scheduledTaskController,
+    networkDashboardController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -55,6 +60,13 @@ admin_controllers = [
     {'router': importController, 'tags': ['导入数据']},
     {'router': wordTemplateController, 'tags': ['系统工具-Word模板管理']},
     {'router': switchController, 'tags': ['系统管理-交换机管理']},
+    {'router': networkDashboardController, 'tags': ['网络管理-仪表板']},
+    {'router': networkDeviceController, 'tags': ['网络管理-设备管理']},
+    {'router': networkHostController, 'tags': ['网络管理-终端管理']},
+    {'router': ipPoolController, 'tags': ['网络管理-地址池']},
+    {'router': ipConflictController, 'tags': ['网络管理-IP冲突']},
+    {'router': deviceConnectionController, 'tags': ['网络管理-设备连接']},
+    {'router': scheduledTaskController, 'tags': ['网络管理-定时任务']},
 ]
 
 app_controllers = [
