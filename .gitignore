@@ -88,5 +88,8 @@ pip-log.txt
 docker/data/
 docker/log/
 
+# ==================== Docker 构建文件（需要提交） ====================
+!docker/build/
+
 # ==================== 敏感模板排除 ====================
 # .env.prod-templates 和 .env.prod-docker-templates 是模板文件，不含真实密码，可以提交
