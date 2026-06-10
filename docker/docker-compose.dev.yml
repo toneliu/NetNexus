@@ -1,0 +1,76 @@
+networks:
+  app:
+    driver: bridge
+
+services:
+
+  # 后端 (FastAPI)
+  flux-dev-server:
+    depends_on:
+      - flux-mysql
+      - flux-redis
+    container_name: flux-dev-server
+    build:
+      context: ./
+      dockerfile: ./build/python/Dockerfile
+    restart: always
+    tty: true
+    working_dir: /app/server
+    volumes:
+      - ../flux-backend:/app/server
+    networks:
+      - app
+    ports:
+      - "9099:9099"
+    command: stdbuf -oL python /app/server/app.py --env=dev-docker 2>&1 | tee /logs/server.log
+
+  # 前端 (Vite Dev Server)
+  flux-dev-frontend:
+    container_name: flux-dev-frontend
+    image: node:22-alpine
+    restart: always
+    tty: true
+    working_dir: /app/frontend
+    volumes:
+      - ../flux-frontend:/app/frontend
+    networks:
+      - app
+    ports:
+      - "5173:80"
+    command: sh -c "npm install --registry=https://registry.npmmirror.com && npx vite --host 0.0.0.0"
+    environment:
+      - VITE_PROXY_TARGET=http://flux-dev-server:9099/
+
+  # MySQL
+  flux-mysql:
+    container_name: flux-mysql
+    image: mysql:5.7.43
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ../flux-backend/sql:/docker-entrypoint-initdb.d
+      - ./data/mysql-5.7.43/lib:/var/lib/mysql
+      - ./data/mysql-5.7.43/log/:/var/log/mysql/
+      - ./config/mysql/mysqld.cnf:/etc/mysql/my.cnf
+    networks:
+      - app
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Redis
+  flux-redis:
+    container_name: flux-redis
+    image: redis:7.0.11
+    restart: always
+    volumes:
+      - ./data/redis:/data
+    networks:
+      - app
+    ports:
+      - "6379:6379"
