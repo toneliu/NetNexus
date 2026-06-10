@@ -64,6 +64,10 @@ from module_network.controller.advanced_analytics_controller import (
 from module_network.controller.wireless_tenant_report_controller import (
     wirelessController, tenantController, reportController, ztpController, simulationController
 )
+from module_network.controller.health_audit_integration_controller import (
+    healthScoreController, predictiveMaintenanceController, autoRemediationController,
+    auditTrailController, integrationController, benchmarkController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -143,6 +147,12 @@ admin_controllers = [
     {'router': reportController, 'tags': ['网络管理-报表管理']},
     {'router': ztpController, 'tags': ['网络管理-零配置部署']},
     {'router': simulationController, 'tags': ['网络管理-网络仿真']},
+    {'router': healthScoreController, 'tags': ['网络管理-健康评分']},
+    {'router': predictiveMaintenanceController, 'tags': ['网络管理-预测性维护']},
+    {'router': autoRemediationController, 'tags': ['网络管理-自动修复']},
+    {'router': auditTrailController, 'tags': ['网络管理-审计追踪']},
+    {'router': integrationController, 'tags': ['网络管理-集成管理']},
+    {'router': benchmarkController, 'tags': ['网络管理-基准测试']},
 ]
 
 app_controllers = [
