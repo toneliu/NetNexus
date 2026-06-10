@@ -57,6 +57,10 @@ from module_network.controller.vlan_acl_firmware_controller import (
 from module_network.controller.ipam_change_doc_controller import (
     ipamController, changeController, documentController, configDiffController, dashboardWidgetController
 )
+from module_network.controller.advanced_analytics_controller import (
+    automationScriptController, capacityPlanController, securityScanController,
+    behaviorAnalysisController, apiManagementController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -126,6 +130,11 @@ admin_controllers = [
     {'router': documentController, 'tags': ['网络管理-网络文档']},
     {'router': configDiffController, 'tags': ['网络管理-配置差异']},
     {'router': dashboardWidgetController, 'tags': ['网络管理-仪表板组件']},
+    {'router': automationScriptController, 'tags': ['网络管理-自动化脚本']},
+    {'router': capacityPlanController, 'tags': ['网络管理-容量规划']},
+    {'router': securityScanController, 'tags': ['网络管理-安全扫描']},
+    {'router': behaviorAnalysisController, 'tags': ['网络管理-行为分析']},
+    {'router': apiManagementController, 'tags': ['网络管理-API管理']},
 ]
 
 app_controllers = [
