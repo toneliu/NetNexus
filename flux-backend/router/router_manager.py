@@ -40,6 +40,9 @@ from module_network.controller.plugin_controller import (
     pluginController, configBackupController, inspectionController, trafficController
 )
 from module_network.controller.web_ssh_controller import webSshController
+from module_network.controller.discovery_alert_controller import (
+    discoveryController, alertController, topologyController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -86,6 +89,9 @@ admin_controllers = [
     {'router': inspectionController, 'tags': ['网络管理-巡检管理']},
     {'router': trafficController, 'tags': ['网络管理-流量监控']},
     {'router': webSshController, 'tags': ['网络管理-WebSSH']},
+    {'router': discoveryController, 'tags': ['网络管理-设备发现']},
+    {'router': alertController, 'tags': ['网络管理-告警管理']},
+    {'router': topologyController, 'tags': ['网络管理-网络拓扑']},
 ]
 
 app_controllers = [
