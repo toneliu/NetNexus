@@ -82,6 +82,10 @@ from module_network.controller.traffic_analysis_config_git_controller import (
     trafficAnalysisController, configGitController, testAutomationController,
     docGeneratorController, advancedReportController
 )
+from module_network.controller.ansible_snmp_polling_controller import (
+    ansibleController, snmpPollingController, configRollbackController,
+    backupScheduleController, baselineController, rootCauseController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -186,6 +190,12 @@ admin_controllers = [
     {'router': testAutomationController, 'tags': ['网络管理-自动化测试']},
     {'router': docGeneratorController, 'tags': ['网络管理-文档生成']},
     {'router': advancedReportController, 'tags': ['网络管理-高级报表']},
+    {'router': ansibleController, 'tags': ['网络管理-Ansible集成']},
+    {'router': snmpPollingController, 'tags': ['网络管理-SNMP轮询']},
+    {'router': configRollbackController, 'tags': ['网络管理-配置回滚']},
+    {'router': backupScheduleController, 'tags': ['网络管理-备份计划']},
+    {'router': baselineController, 'tags': ['网络管理-性能基线']},
+    {'router': rootCauseController, 'tags': ['网络管理-根因分析']},
 ]
 
 app_controllers = [
