@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Optional, Dict, Any
 import subprocess
 import platform
@@ -9,57 +9,58 @@ from module_network.dao.network_dao import (
     IpPoolDao, IpConflictDao, DeviceConnectionDao, ScheduledTaskDao
 )
 from module_network.entity.network_entities import NetworkDevice
+from utils.page_util import PageResponseModel
 
 
 class NetworkDeviceService:
     """网络设备服务层"""
 
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         self.db = db
         self.device_dao = NetworkDeviceDao()
         self.interface_dao = NetworkInterfaceDao()
 
-    def get_device_by_id(self, device_id: int) -> Optional[Dict]:
+    async def get_device_by_id(self, device_id: int) -> Optional[Dict]:
         """获取设备详情"""
-        device = self.device_dao.get_device_by_id(self.db, device_id)
+        device = await self.device_dao.get_device_by_id(self.db, device_id)
         if device:
             return self._device_to_dict(device)
         return None
 
-    def get_device_list(self, page: int = 1, page_size: int = 10,
-                        device_type: str = None, is_active: bool = None,
-                        keyword: str = None) -> Dict[str, Any]:
+    async def get_device_list(self, page: int = 1, page_size: int = 10,
+                              device_type: str = None, is_active: bool = None,
+                              keyword: str = None) -> PageResponseModel:
         """获取设备列表"""
-        return self.device_dao.get_device_list(self.db, page, page_size, device_type, is_active, keyword)
+        return await self.device_dao.get_device_list(self.db, page, page_size, device_type, is_active, keyword)
 
-    def add_device(self, device_data: dict) -> Dict:
+    async def add_device(self, device_data: dict) -> Dict:
         """添加设备"""
         # 检查IP是否已存在
-        existing = self.device_dao.get_device_by_ip(self.db, device_data.get('ip_address'))
+        existing = await self.device_dao.get_device_by_ip(self.db, device_data.get('ip_address'))
         if existing:
             raise ValueError(f"IP地址 {device_data.get('ip_address')} 已存在")
 
-        device = self.device_dao.add_device(self.db, device_data)
+        device = await self.device_dao.add_device(self.db, device_data)
         return self._device_to_dict(device)
 
-    def update_device(self, device_id: int, device_data: dict) -> Optional[Dict]:
+    async def update_device(self, device_id: int, device_data: dict) -> Optional[Dict]:
         """更新设备"""
-        device = self.device_dao.update_device(self.db, device_id, device_data)
+        device = await self.device_dao.update_device(self.db, device_id, device_data)
         if device:
             return self._device_to_dict(device)
         return None
 
-    def delete_device(self, device_id: int) -> bool:
+    async def delete_device(self, device_id: int) -> bool:
         """删除设备"""
-        return self.device_dao.delete_device(self.db, device_id)
+        return await self.device_dao.delete_device(self.db, device_id)
 
-    def batch_delete_devices(self, device_ids: List[int]) -> int:
+    async def batch_delete_devices(self, device_ids: List[int]) -> int:
         """批量删除设备"""
-        return self.device_dao.batch_delete_devices(self.db, device_ids)
+        return await self.device_dao.batch_delete_devices(self.db, device_ids)
 
-    def check_device_online(self, device_id: int) -> bool:
+    async def check_device_online(self, device_id: int) -> bool:
         """检查设备是否在线"""
-        device = self.device_dao.get_device_by_id(self.db, device_id)
+        device = await self.device_dao.get_device_by_id(self.db, device_id)
         if not device:
             return False
 
@@ -70,15 +71,15 @@ class NetworkDeviceService:
             result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=5)
 
             is_online = result.returncode == 0
-            self.device_dao.update_device_status(self.db, device_id, is_online)
+            await self.device_dao.update_device_status(self.db, device_id, is_online)
             return is_online
         except Exception:
-            self.device_dao.update_device_status(self.db, device_id, False)
+            await self.device_dao.update_device_status(self.db, device_id, False)
             return False
 
-    def get_device_interfaces(self, device_id: int) -> List[Dict]:
+    async def get_device_interfaces(self, device_id: int) -> List[Dict]:
         """获取设备接口列表"""
-        interfaces = self.interface_dao.get_interfaces_by_device(self.db, device_id)
+        interfaces = await self.interface_dao.get_interfaces_by_device(self.db, device_id)
         return [self._interface_to_dict(interface) for interface in interfaces]
 
     def _device_to_dict(self, device: NetworkDevice) -> Dict:
@@ -120,30 +121,30 @@ class NetworkDeviceService:
 class NetworkHostService:
     """终端设备服务层"""
 
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         self.db = db
         self.host_dao = NetworkHostDao()
 
-    def get_host_list(self, page: int = 1, page_size: int = 10,
-                      is_online: bool = None, keyword: str = None) -> Dict[str, Any]:
+    async def get_host_list(self, page: int = 1, page_size: int = 10,
+                            is_online: bool = None, keyword: str = None) -> PageResponseModel:
         """获取终端列表"""
-        return self.host_dao.get_host_list(self.db, page, page_size, is_online, keyword)
+        return await self.host_dao.get_host_list(self.db, page, page_size, is_online, keyword)
 
-    def get_host_by_ip(self, ip_address: str) -> Optional[Dict]:
+    async def get_host_by_ip(self, ip_address: str) -> Optional[Dict]:
         """根据IP获取终端"""
-        host = self.host_dao.get_host_by_ip(self.db, ip_address)
+        host = await self.host_dao.get_host_by_ip(self.db, ip_address)
         if host:
             return self._host_to_dict(host)
         return None
 
-    def add_or_update_host(self, host_data: dict) -> Dict:
+    async def add_or_update_host(self, host_data: dict) -> Dict:
         """添加或更新终端"""
-        host = self.host_dao.add_or_update_host(self.db, host_data)
+        host = await self.host_dao.add_or_update_host(self.db, host_data)
         return self._host_to_dict(host)
 
-    def batch_add_hosts(self, hosts_data: List[dict]) -> int:
+    async def batch_add_hosts(self, hosts_data: List[dict]) -> int:
         """批量添加终端"""
-        return self.host_dao.batch_add_hosts(self.db, hosts_data)
+        return await self.host_dao.batch_add_hosts(self.db, hosts_data)
 
     def _host_to_dict(self, host) -> Dict:
         """终端对象转字典"""
@@ -166,30 +167,30 @@ class NetworkHostService:
 class IpPoolService:
     """IP地址池服务层"""
 
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         self.db = db
         self.pool_dao = IpPoolDao()
 
-    def get_pool_list(self, page: int = 1, page_size: int = 10,
-                      keyword: str = None) -> Dict[str, Any]:
+    async def get_pool_list(self, page: int = 1, page_size: int = 10,
+                            keyword: str = None) -> PageResponseModel:
         """获取地址池列表"""
-        return self.pool_dao.get_pool_list(self.db, page, page_size, keyword)
+        return await self.pool_dao.get_pool_list(self.db, page, page_size, keyword)
 
-    def add_pool(self, pool_data: dict) -> Dict:
+    async def add_pool(self, pool_data: dict) -> Dict:
         """添加地址池"""
-        pool = self.pool_dao.add_pool(self.db, pool_data)
+        pool = await self.pool_dao.add_pool(self.db, pool_data)
         return self._pool_to_dict(pool)
 
-    def update_pool(self, pool_id: int, pool_data: dict) -> Optional[Dict]:
+    async def update_pool(self, pool_id: int, pool_data: dict) -> Optional[Dict]:
         """更新地址池"""
-        pool = self.pool_dao.update_pool(self.db, pool_id, pool_data)
+        pool = await self.pool_dao.update_pool(self.db, pool_id, pool_data)
         if pool:
             return self._pool_to_dict(pool)
         return None
 
-    def delete_pool(self, pool_id: int) -> bool:
+    async def delete_pool(self, pool_id: int) -> bool:
         """删除地址池"""
-        return self.pool_dao.delete_pool(self.db, pool_id)
+        return await self.pool_dao.delete_pool(self.db, pool_id)
 
     def _pool_to_dict(self, pool) -> Dict:
         """地址池对象转字典"""
@@ -208,23 +209,23 @@ class IpPoolService:
 class IpConflictService:
     """IP冲突服务层"""
 
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         self.db = db
         self.conflict_dao = IpConflictDao()
 
-    def get_conflict_list(self, page: int = 1, page_size: int = 10,
-                          resolved: bool = None) -> Dict[str, Any]:
+    async def get_conflict_list(self, page: int = 1, page_size: int = 10,
+                                resolved: bool = None) -> PageResponseModel:
         """获取冲突列表"""
-        return self.conflict_dao.get_conflict_list(self.db, page, page_size, resolved)
+        return await self.conflict_dao.get_conflict_list(self.db, page, page_size, resolved)
 
-    def add_conflict(self, conflict_data: dict) -> Dict:
+    async def add_conflict(self, conflict_data: dict) -> Dict:
         """添加冲突记录"""
-        conflict = self.conflict_dao.add_conflict(self.db, conflict_data)
+        conflict = await self.conflict_dao.add_conflict(self.db, conflict_data)
         return self._conflict_to_dict(conflict)
 
-    def resolve_conflict(self, conflict_id: int) -> bool:
+    async def resolve_conflict(self, conflict_id: int) -> bool:
         """解决冲突"""
-        return self.conflict_dao.resolve_conflict(self.db, conflict_id)
+        return await self.conflict_dao.resolve_conflict(self.db, conflict_id)
 
     def _conflict_to_dict(self, conflict) -> Dict:
         """冲突对象转字典"""
@@ -245,32 +246,32 @@ class IpConflictService:
 class DeviceConnectionService:
     """设备连接关系服务层"""
 
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         self.db = db
         self.connection_dao = DeviceConnectionDao()
 
-    def get_connections_by_device(self, device_id: int) -> List[Dict]:
+    async def get_connections_by_device(self, device_id: int) -> List[Dict]:
         """获取设备的所有连接"""
-        connections = self.connection_dao.get_connections_by_device(self.db, device_id)
+        connections = await self.connection_dao.get_connections_by_device(self.db, device_id)
         return [self._connection_to_dict(conn) for conn in connections]
 
-    def get_all_connections(self) -> List[Dict]:
+    async def get_all_connections(self) -> List[Dict]:
         """获取所有连接"""
-        connections = self.connection_dao.get_all_connections(self.db)
+        connections = await self.connection_dao.get_all_connections(self.db)
         return [self._connection_to_dict(conn) for conn in connections]
 
-    def add_connection(self, connection_data: dict) -> Dict:
+    async def add_connection(self, connection_data: dict) -> Dict:
         """添加连接"""
-        connection = self.connection_dao.add_connection(self.db, connection_data)
+        connection = await self.connection_dao.add_connection(self.db, connection_data)
         return self._connection_to_dict(connection)
 
-    def delete_connection(self, connection_id: int) -> bool:
+    async def delete_connection(self, connection_id: int) -> bool:
         """删除连接"""
-        return self.connection_dao.delete_connection(self.db, connection_id)
+        return await self.connection_dao.delete_connection(self.db, connection_id)
 
-    def batch_add_connections(self, connections_data: List[dict]) -> int:
+    async def batch_add_connections(self, connections_data: List[dict]) -> int:
         """批量添加连接"""
-        return self.connection_dao.batch_add_connections(self.db, connections_data)
+        return await self.connection_dao.batch_add_connections(self.db, connections_data)
 
     def _connection_to_dict(self, connection) -> Dict:
         """连接对象转字典"""
@@ -291,35 +292,35 @@ class DeviceConnectionService:
 class ScheduledTaskService:
     """定时任务服务层"""
 
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         self.db = db
         self.task_dao = ScheduledTaskDao()
 
-    def get_task_list(self, page: int = 1, page_size: int = 10,
-                      enabled: bool = None) -> Dict[str, Any]:
+    async def get_task_list(self, page: int = 1, page_size: int = 10,
+                            enabled: bool = None) -> PageResponseModel:
         """获取任务列表"""
-        return self.task_dao.get_task_list(self.db, page, page_size, enabled)
+        return await self.task_dao.get_task_list(self.db, page, page_size, enabled)
 
-    def get_enabled_tasks(self) -> List[Dict]:
+    async def get_enabled_tasks(self) -> List[Dict]:
         """获取所有启用的任务"""
-        tasks = self.task_dao.get_enabled_tasks(self.db)
+        tasks = await self.task_dao.get_enabled_tasks(self.db)
         return [self._task_to_dict(task) for task in tasks]
 
-    def add_task(self, task_data: dict) -> Dict:
+    async def add_task(self, task_data: dict) -> Dict:
         """添加任务"""
-        task = self.task_dao.add_task(self.db, task_data)
+        task = await self.task_dao.add_task(self.db, task_data)
         return self._task_to_dict(task)
 
-    def update_task(self, task_id: int, task_data: dict) -> Optional[Dict]:
+    async def update_task(self, task_id: int, task_data: dict) -> Optional[Dict]:
         """更新任务"""
-        task = self.task_dao.update_task(self.db, task_id, task_data)
+        task = await self.task_dao.update_task(self.db, task_id, task_data)
         if task:
             return self._task_to_dict(task)
         return None
 
-    def delete_task(self, task_id: int) -> bool:
+    async def delete_task(self, task_id: int) -> bool:
         """删除任务"""
-        return self.task_dao.delete_task(self.db, task_id)
+        return await self.task_dao.delete_task(self.db, task_id)
 
     def _task_to_dict(self, task) -> Dict:
         """任务对象转字典"""
@@ -340,23 +341,26 @@ class ScheduledTaskService:
 class NetworkDashboardService:
     """网络仪表板服务层"""
 
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         self.db = db
-        self.device_dao = NetworkDeviceDao()
-        self.host_dao = NetworkHostDao()
-        self.conflict_dao = IpConflictDao()
 
-    def get_dashboard_stats(self) -> Dict[str, Any]:
+    async def get_dashboard_stats(self) -> Dict[str, Any]:
         """获取仪表板统计数据"""
         # 设备统计
-        total_devices = self.db.query(NetworkDevice).count()
-        online_devices = self.db.query(NetworkDevice).filter(NetworkDevice.is_active == True).count()
+        result = await self.db.execute(select(func.count(NetworkDevice.id)))
+        total_devices = result.scalar()
+
+        result = await self.db.execute(
+            select(func.count(NetworkDevice.id)).where(NetworkDevice.is_active == True)
+        )
+        online_devices = result.scalar()
 
         # 按类型统计设备
-        device_types = self.db.query(
-            NetworkDevice.device_type,
-            func.count(NetworkDevice.id)
-        ).group_by(NetworkDevice.device_type).all()
+        result = await self.db.execute(
+            select(NetworkDevice.device_type, func.count(NetworkDevice.id))
+            .group_by(NetworkDevice.device_type)
+        )
+        device_types = result.all()
 
         return {
             'total_devices': total_devices,
@@ -365,7 +369,7 @@ class NetworkDashboardService:
             'device_types': {dtype: count for dtype, count in device_types},
         }
 
-    def get_network_health(self) -> Dict[str, Any]:
+    async def get_network_health(self) -> Dict[str, Any]:
         """获取网络健康状态"""
         # 这里可以添加更复杂的健康检查逻辑
         return {

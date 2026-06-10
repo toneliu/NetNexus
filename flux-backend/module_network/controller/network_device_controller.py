@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Body
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Optional, Dict, Any
-from pydantic import BaseModel, IPvAnyAddress
+from pydantic import BaseModel
 from datetime import datetime
 
 from config.get_db import get_db
@@ -93,22 +93,22 @@ async def get_device_list(
     device_type: Optional[str] = Query(None, description="设备类型"),
     is_active: Optional[bool] = Query(None, description="是否在线"),
     keyword: Optional[str] = Query(None, description="关键字"),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """获取设备列表"""
     try:
         service = NetworkDeviceService(db)
-        result = service.get_device_list(page, page_size, device_type, is_active, keyword)
-        return ResponseUtil.success(data=result)
+        result = await service.get_device_list(page, page_size, device_type, is_active, keyword)
+        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @networkDeviceController.get("/{device_id}")
-async def get_device(device_id: int, db: Session = Depends(get_db)):
+async def get_device(device_id: int, db: AsyncSession = Depends(get_db)):
     """获取设备详情"""
     try:
         service = NetworkDeviceService(db)
-        device = service.get_device_by_id(device_id)
+        device = await service.get_device_by_id(device_id)
         if not device:
             return ResponseUtil.error(msg="设备不存在")
         return ResponseUtil.success(data=device)
@@ -117,11 +117,11 @@ async def get_device(device_id: int, db: Session = Depends(get_db)):
 
 @networkDeviceController.post("")
 @Log(title="网络设备管理", business_type=BusinessType.INSERT)
-async def add_device(device: DeviceCreate, db: Session = Depends(get_db)):
+async def add_device(device: DeviceCreate, db: AsyncSession = Depends(get_db)):
     """添加设备"""
     try:
         service = NetworkDeviceService(db)
-        result = service.add_device(device.dict())
+        result = await service.add_device(device.model_dump())
         return ResponseUtil.success(data=result)
     except ValueError as e:
         return ResponseUtil.error(msg=str(e))
@@ -130,11 +130,11 @@ async def add_device(device: DeviceCreate, db: Session = Depends(get_db)):
 
 @networkDeviceController.put("/{device_id}")
 @Log(title="网络设备管理", business_type=BusinessType.UPDATE)
-async def update_device(device_id: int, device: DeviceUpdate, db: Session = Depends(get_db)):
+async def update_device(device_id: int, device: DeviceUpdate, db: AsyncSession = Depends(get_db)):
     """更新设备"""
     try:
         service = NetworkDeviceService(db)
-        result = service.update_device(device_id, device.dict(exclude_unset=True))
+        result = await service.update_device(device_id, device.model_dump(exclude_unset=True))
         if not result:
             return ResponseUtil.error(msg="设备不存在")
         return ResponseUtil.success(data=result)
@@ -143,11 +143,11 @@ async def update_device(device_id: int, device: DeviceUpdate, db: Session = Depe
 
 @networkDeviceController.delete("/{device_id}")
 @Log(title="网络设备管理", business_type=BusinessType.DELETE)
-async def delete_device(device_id: int, db: Session = Depends(get_db)):
+async def delete_device(device_id: int, db: AsyncSession = Depends(get_db)):
     """删除设备"""
     try:
         service = NetworkDeviceService(db)
-        result = service.delete_device(device_id)
+        result = await service.delete_device(device_id)
         if not result:
             return ResponseUtil.error(msg="设备不存在")
         return ResponseUtil.success(msg="删除成功")
@@ -156,32 +156,32 @@ async def delete_device(device_id: int, db: Session = Depends(get_db)):
 
 @networkDeviceController.delete("/batch/{device_ids}")
 @Log(title="网络设备管理", business_type=BusinessType.DELETE)
-async def batch_delete_devices(device_ids: str, db: Session = Depends(get_db)):
+async def batch_delete_devices(device_ids: str, db: AsyncSession = Depends(get_db)):
     """批量删除设备"""
     try:
         ids = [int(id) for id in device_ids.split(",")]
         service = NetworkDeviceService(db)
-        count = service.batch_delete_devices(ids)
+        count = await service.batch_delete_devices(ids)
         return ResponseUtil.success(msg=f"成功删除 {count} 个设备")
     except Exception as e:
         return ResponseUtil.error(msg=f"批量删除失败: {str(e)}")
 
 @networkDeviceController.get("/{device_id}/check")
-async def check_device_status(device_id: int, db: Session = Depends(get_db)):
+async def check_device_status(device_id: int, db: AsyncSession = Depends(get_db)):
     """检查设备在线状态"""
     try:
         service = NetworkDeviceService(db)
-        is_online = service.check_device_online(device_id)
+        is_online = await service.check_device_online(device_id)
         return ResponseUtil.success(data={"is_online": is_online})
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @networkDeviceController.get("/{device_id}/interfaces")
-async def get_device_interfaces(device_id: int, db: Session = Depends(get_db)):
+async def get_device_interfaces(device_id: int, db: AsyncSession = Depends(get_db)):
     """获取设备接口列表"""
     try:
         service = NetworkDeviceService(db)
-        interfaces = service.get_device_interfaces(device_id)
+        interfaces = await service.get_device_interfaces(device_id)
         return ResponseUtil.success(data=interfaces)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
@@ -197,22 +197,22 @@ async def get_host_list(
     page_size: int = Query(10, ge=1, le=100, description="每页数量"),
     is_online: Optional[bool] = Query(None, description="是否在线"),
     keyword: Optional[str] = Query(None, description="关键字"),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """获取终端列表"""
     try:
         service = NetworkHostService(db)
-        result = service.get_host_list(page, page_size, is_online, keyword)
-        return ResponseUtil.success(data=result)
+        result = await service.get_host_list(page, page_size, is_online, keyword)
+        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @networkHostController.get("/{ip_address}")
-async def get_host_by_ip(ip_address: str, db: Session = Depends(get_db)):
+async def get_host_by_ip(ip_address: str, db: AsyncSession = Depends(get_db)):
     """根据IP获取终端"""
     try:
         service = NetworkHostService(db)
-        host = service.get_host_by_ip(ip_address)
+        host = await service.get_host_by_ip(ip_address)
         if not host:
             return ResponseUtil.error(msg="终端不存在")
         return ResponseUtil.success(data=host)
@@ -221,22 +221,22 @@ async def get_host_by_ip(ip_address: str, db: Session = Depends(get_db)):
 
 @networkHostController.post("")
 @Log(title="终端设备管理", business_type=BusinessType.INSERT)
-async def add_host(host: HostCreate, db: Session = Depends(get_db)):
+async def add_host(host: HostCreate, db: AsyncSession = Depends(get_db)):
     """添加终端"""
     try:
         service = NetworkHostService(db)
-        result = service.add_or_update_host(host.dict())
+        result = await service.add_or_update_host(host.model_dump())
         return ResponseUtil.success(data=result)
     except Exception as e:
         return ResponseUtil.error(msg=f"添加终端失败: {str(e)}")
 
 @networkHostController.post("/batch")
 @Log(title="终端设备管理", business_type=BusinessType.INSERT)
-async def batch_add_hosts(hosts: List[HostCreate], db: Session = Depends(get_db)):
+async def batch_add_hosts(hosts: List[HostCreate], db: AsyncSession = Depends(get_db)):
     """批量添加终端"""
     try:
         service = NetworkHostService(db)
-        count = service.batch_add_hosts([h.dict() for h in hosts])
+        count = await service.batch_add_hosts([h.model_dump() for h in hosts])
         return ResponseUtil.success(msg=f"成功添加 {count} 个终端")
     except Exception as e:
         return ResponseUtil.error(msg=f"批量添加失败: {str(e)}")
@@ -251,34 +251,34 @@ async def get_pool_list(
     page: int = Query(1, ge=1, description="页码"),
     page_size: int = Query(10, ge=1, le=100, description="每页数量"),
     keyword: Optional[str] = Query(None, description="关键字"),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """获取地址池列表"""
     try:
         service = IpPoolService(db)
-        result = service.get_pool_list(page, page_size, keyword)
-        return ResponseUtil.success(data=result)
+        result = await service.get_pool_list(page, page_size, keyword)
+        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @ipPoolController.post("")
 @Log(title="地址池管理", business_type=BusinessType.INSERT)
-async def add_pool(pool: IpPoolCreate, db: Session = Depends(get_db)):
+async def add_pool(pool: IpPoolCreate, db: AsyncSession = Depends(get_db)):
     """添加地址池"""
     try:
         service = IpPoolService(db)
-        result = service.add_pool(pool.dict())
+        result = await service.add_pool(pool.model_dump())
         return ResponseUtil.success(data=result)
     except Exception as e:
         return ResponseUtil.error(msg=f"添加地址池失败: {str(e)}")
 
 @ipPoolController.put("/{pool_id}")
 @Log(title="地址池管理", business_type=BusinessType.UPDATE)
-async def update_pool(pool_id: int, pool: IpPoolCreate, db: Session = Depends(get_db)):
+async def update_pool(pool_id: int, pool: IpPoolCreate, db: AsyncSession = Depends(get_db)):
     """更新地址池"""
     try:
         service = IpPoolService(db)
-        result = service.update_pool(pool_id, pool.dict(exclude_unset=True))
+        result = await service.update_pool(pool_id, pool.model_dump(exclude_unset=True))
         if not result:
             return ResponseUtil.error(msg="地址池不存在")
         return ResponseUtil.success(data=result)
@@ -287,11 +287,11 @@ async def update_pool(pool_id: int, pool: IpPoolCreate, db: Session = Depends(ge
 
 @ipPoolController.delete("/{pool_id}")
 @Log(title="地址池管理", business_type=BusinessType.DELETE)
-async def delete_pool(pool_id: int, db: Session = Depends(get_db)):
+async def delete_pool(pool_id: int, db: AsyncSession = Depends(get_db)):
     """删除地址池"""
     try:
         service = IpPoolService(db)
-        result = service.delete_pool(pool_id)
+        result = await service.delete_pool(pool_id)
         if not result:
             return ResponseUtil.error(msg="地址池不存在")
         return ResponseUtil.success(msg="删除成功")
@@ -308,23 +308,23 @@ async def get_conflict_list(
     page: int = Query(1, ge=1, description="页码"),
     page_size: int = Query(10, ge=1, le=100, description="每页数量"),
     resolved: Optional[bool] = Query(None, description="是否已解决"),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """获取冲突列表"""
     try:
         service = IpConflictService(db)
-        result = service.get_conflict_list(page, page_size, resolved)
-        return ResponseUtil.success(data=result)
+        result = await service.get_conflict_list(page, page_size, resolved)
+        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @ipConflictController.put("/{conflict_id}/resolve")
 @Log(title="IP冲突管理", business_type=BusinessType.UPDATE)
-async def resolve_conflict(conflict_id: int, db: Session = Depends(get_db)):
+async def resolve_conflict(conflict_id: int, db: AsyncSession = Depends(get_db)):
     """解决冲突"""
     try:
         service = IpConflictService(db)
-        result = service.resolve_conflict(conflict_id)
+        result = await service.resolve_conflict(conflict_id)
         if not result:
             return ResponseUtil.error(msg="冲突记录不存在")
         return ResponseUtil.success(msg="已解决")
@@ -337,43 +337,43 @@ async def resolve_conflict(conflict_id: int, db: Session = Depends(get_db)):
 deviceConnectionController = APIRouter(prefix="/network/connection", tags=["网络管理-设备连接"])
 
 @deviceConnectionController.get("/list")
-async def get_all_connections(db: Session = Depends(get_db)):
+async def get_all_connections(db: AsyncSession = Depends(get_db)):
     """获取所有连接"""
     try:
         service = DeviceConnectionService(db)
-        connections = service.get_all_connections()
+        connections = await service.get_all_connections()
         return ResponseUtil.success(data=connections)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @deviceConnectionController.get("/device/{device_id}")
-async def get_connections_by_device(device_id: int, db: Session = Depends(get_db)):
+async def get_connections_by_device(device_id: int, db: AsyncSession = Depends(get_db)):
     """获取设备的所有连接"""
     try:
         service = DeviceConnectionService(db)
-        connections = service.get_connections_by_device(device_id)
+        connections = await service.get_connections_by_device(device_id)
         return ResponseUtil.success(data=connections)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @deviceConnectionController.post("")
 @Log(title="设备连接管理", business_type=BusinessType.INSERT)
-async def add_connection(connection: ConnectionCreate, db: Session = Depends(get_db)):
+async def add_connection(connection: ConnectionCreate, db: AsyncSession = Depends(get_db)):
     """添加连接"""
     try:
         service = DeviceConnectionService(db)
-        result = service.add_connection(connection.dict())
+        result = await service.add_connection(connection.model_dump())
         return ResponseUtil.success(data=result)
     except Exception as e:
         return ResponseUtil.error(msg=f"添加连接失败: {str(e)}")
 
 @deviceConnectionController.delete("/{connection_id}")
 @Log(title="设备连接管理", business_type=BusinessType.DELETE)
-async def delete_connection(connection_id: int, db: Session = Depends(get_db)):
+async def delete_connection(connection_id: int, db: AsyncSession = Depends(get_db)):
     """删除连接"""
     try:
         service = DeviceConnectionService(db)
-        result = service.delete_connection(connection_id)
+        result = await service.delete_connection(connection_id)
         if not result:
             return ResponseUtil.error(msg="连接不存在")
         return ResponseUtil.success(msg="删除成功")
@@ -390,34 +390,34 @@ async def get_task_list(
     page: int = Query(1, ge=1, description="页码"),
     page_size: int = Query(10, ge=1, le=100, description="每页数量"),
     enabled: Optional[bool] = Query(None, description="是否启用"),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """获取任务列表"""
     try:
         service = ScheduledTaskService(db)
-        result = service.get_task_list(page, page_size, enabled)
-        return ResponseUtil.success(data=result)
+        result = await service.get_task_list(page, page_size, enabled)
+        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @scheduledTaskController.post("")
 @Log(title="定时任务管理", business_type=BusinessType.INSERT)
-async def add_task(task: ScheduledTaskCreate, db: Session = Depends(get_db)):
+async def add_task(task: ScheduledTaskCreate, db: AsyncSession = Depends(get_db)):
     """添加任务"""
     try:
         service = ScheduledTaskService(db)
-        result = service.add_task(task.dict())
+        result = await service.add_task(task.model_dump())
         return ResponseUtil.success(data=result)
     except Exception as e:
         return ResponseUtil.error(msg=f"添加任务失败: {str(e)}")
 
 @scheduledTaskController.put("/{task_id}")
 @Log(title="定时任务管理", business_type=BusinessType.UPDATE)
-async def update_task(task_id: int, task: ScheduledTaskCreate, db: Session = Depends(get_db)):
+async def update_task(task_id: int, task: ScheduledTaskCreate, db: AsyncSession = Depends(get_db)):
     """更新任务"""
     try:
         service = ScheduledTaskService(db)
-        result = service.update_task(task_id, task.dict(exclude_unset=True))
+        result = await service.update_task(task_id, task.model_dump(exclude_unset=True))
         if not result:
             return ResponseUtil.error(msg="任务不存在")
         return ResponseUtil.success(data=result)
@@ -426,11 +426,11 @@ async def update_task(task_id: int, task: ScheduledTaskCreate, db: Session = Dep
 
 @scheduledTaskController.delete("/{task_id}")
 @Log(title="定时任务管理", business_type=BusinessType.DELETE)
-async def delete_task(task_id: int, db: Session = Depends(get_db)):
+async def delete_task(task_id: int, db: AsyncSession = Depends(get_db)):
     """删除任务"""
     try:
         service = ScheduledTaskService(db)
-        result = service.delete_task(task_id)
+        result = await service.delete_task(task_id)
         if not result:
             return ResponseUtil.error(msg="任务不存在")
         return ResponseUtil.success(msg="删除成功")
@@ -443,21 +443,21 @@ async def delete_task(task_id: int, db: Session = Depends(get_db)):
 networkDashboardController = APIRouter(prefix="/network/dashboard", tags=["网络管理-仪表板"])
 
 @networkDashboardController.get("/stats")
-async def get_dashboard_stats(db: Session = Depends(get_db)):
+async def get_dashboard_stats(db: AsyncSession = Depends(get_db)):
     """获取仪表板统计数据"""
     try:
         service = NetworkDashboardService(db)
-        stats = service.get_dashboard_stats()
+        stats = await service.get_dashboard_stats()
         return ResponseUtil.success(data=stats)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @networkDashboardController.get("/health")
-async def get_network_health(db: Session = Depends(get_db)):
+async def get_network_health(db: AsyncSession = Depends(get_db)):
     """获取网络健康状态"""
     try:
         service = NetworkDashboardService(db)
-        health = service.get_network_health()
+        health = await service.get_network_health()
         return ResponseUtil.success(data=health)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))

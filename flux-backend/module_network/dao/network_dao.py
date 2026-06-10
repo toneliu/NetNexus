@@ -1,5 +1,5 @@
-from sqlalchemy.orm import Session
-from sqlalchemy import and_, or_, func
+from sqlalchemy import and_, delete, desc, func, or_, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Optional, Dict, Any
 from datetime import datetime
 
@@ -7,34 +7,41 @@ from module_network.entity.network_entities import (
     NetworkDevice, NetworkInterface, NetworkVlan, DeviceConnection,
     NetworkHost, IpPool, IpConflict, ScheduledTask, NetworkTopology, SystemSetting
 )
+from utils.page_util import PageUtil, PageResponseModel
 
 
 class NetworkDeviceDao:
     """网络设备数据访问层"""
 
-    @staticmethod
-    def get_device_by_id(db: Session, device_id: int) -> Optional[NetworkDevice]:
+    @classmethod
+    async def get_device_by_id(cls, db: AsyncSession, device_id: int) -> Optional[NetworkDevice]:
         """根据ID获取设备"""
-        return db.query(NetworkDevice).filter(NetworkDevice.id == device_id).first()
+        result = await db.execute(
+            select(NetworkDevice).where(NetworkDevice.id == device_id)
+        )
+        return result.scalars().first()
 
-    @staticmethod
-    def get_device_by_ip(db: Session, ip_address: str) -> Optional[NetworkDevice]:
+    @classmethod
+    async def get_device_by_ip(cls, db: AsyncSession, ip_address: str) -> Optional[NetworkDevice]:
         """根据IP获取设备"""
-        return db.query(NetworkDevice).filter(NetworkDevice.ip_address == ip_address).first()
+        result = await db.execute(
+            select(NetworkDevice).where(NetworkDevice.ip_address == ip_address)
+        )
+        return result.scalars().first()
 
-    @staticmethod
-    def get_device_list(db: Session, page: int = 1, page_size: int = 10,
-                        device_type: str = None, is_active: bool = None,
-                        keyword: str = None) -> Dict[str, Any]:
+    @classmethod
+    async def get_device_list(cls, db: AsyncSession, page: int = 1, page_size: int = 10,
+                              device_type: str = None, is_active: bool = None,
+                              keyword: str = None) -> PageResponseModel:
         """获取设备列表"""
-        query = db.query(NetworkDevice)
+        query = select(NetworkDevice).where(NetworkDevice.del_flag == '0')
 
         if device_type:
-            query = query.filter(NetworkDevice.device_type == device_type)
+            query = query.where(NetworkDevice.device_type == device_type)
         if is_active is not None:
-            query = query.filter(NetworkDevice.is_active == is_active)
+            query = query.where(NetworkDevice.is_active == is_active)
         if keyword:
-            query = query.filter(
+            query = query.where(
                 or_(
                     NetworkDevice.name.like(f"%{keyword}%"),
                     NetworkDevice.ip_address.like(f"%{keyword}%"),
@@ -42,98 +49,110 @@ class NetworkDeviceDao:
                 )
             )
 
-        total = query.count()
-        devices = query.order_by(NetworkDevice.id.desc()).offset((page - 1) * page_size).limit(page_size).all()
+        query = query.order_by(desc(NetworkDevice.create_time))
+        result = await PageUtil.paginate(db, query, page, page_size, True)
+        return result
 
-        return {
-            "total": total,
-            "rows": [device.__dict__ for device in devices]
-        }
-
-    @staticmethod
-    def add_device(db: Session, device_data: dict) -> NetworkDevice:
+    @classmethod
+    async def add_device(cls, db: AsyncSession, device_data: dict, auto_commit: bool = True) -> NetworkDevice:
         """添加设备"""
         device = NetworkDevice(**device_data)
         db.add(device)
-        db.commit()
-        db.refresh(device)
+        await db.flush()
+        if auto_commit:
+            await db.commit()
         return device
 
-    @staticmethod
-    def update_device(db: Session, device_id: int, device_data: dict) -> Optional[NetworkDevice]:
+    @classmethod
+    async def update_device(cls, db: AsyncSession, device_id: int, device_data: dict, auto_commit: bool = True) -> Optional[NetworkDevice]:
         """更新设备"""
-        device = db.query(NetworkDevice).filter(NetworkDevice.id == device_id).first()
-        if device:
-            for key, value in device_data.items():
-                if hasattr(device, key):
-                    setattr(device, key, value)
-            db.commit()
-            db.refresh(device)
-        return device
+        await db.execute(
+            update(NetworkDevice).where(NetworkDevice.id == device_id).values(**device_data)
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        return await cls.get_device_by_id(db, device_id)
 
-    @staticmethod
-    def delete_device(db: Session, device_id: int) -> bool:
+    @classmethod
+    async def delete_device(cls, db: AsyncSession, device_id: int, auto_commit: bool = True) -> bool:
         """删除设备"""
-        device = db.query(NetworkDevice).filter(NetworkDevice.id == device_id).first()
-        if device:
-            db.delete(device)
-            db.commit()
-            return True
-        return False
+        await db.execute(
+            update(NetworkDevice).where(NetworkDevice.id == device_id).values(del_flag='2')
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        return True
 
-    @staticmethod
-    def batch_delete_devices(db: Session, device_ids: List[int]) -> int:
+    @classmethod
+    async def batch_delete_devices(cls, db: AsyncSession, device_ids: List[int], auto_commit: bool = True) -> int:
         """批量删除设备"""
-        count = db.query(NetworkDevice).filter(NetworkDevice.id.in_(device_ids)).delete()
-        db.commit()
-        return count
+        result = await db.execute(
+            update(NetworkDevice).where(NetworkDevice.id.in_(device_ids)).values(del_flag='2')
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        return result.rowcount
 
-    @staticmethod
-    def update_device_status(db: Session, device_id: int, is_active: bool) -> bool:
+    @classmethod
+    async def update_device_status(cls, db: AsyncSession, device_id: int, is_active: bool, auto_commit: bool = True) -> bool:
         """更新设备在线状态"""
-        device = db.query(NetworkDevice).filter(NetworkDevice.id == device_id).first()
-        if device:
-            device.is_active = is_active
-            device.last_seen = datetime.utcnow()
-            db.commit()
-            return True
-        return False
+        await db.execute(
+            update(NetworkDevice).where(NetworkDevice.id == device_id).values(
+                is_active=is_active,
+                last_seen=datetime.utcnow()
+            )
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        return True
 
 
 class NetworkInterfaceDao:
     """网络接口数据访问层"""
 
-    @staticmethod
-    def get_interfaces_by_device(db: Session, device_id: int) -> List[NetworkInterface]:
+    @classmethod
+    async def get_interfaces_by_device(cls, db: AsyncSession, device_id: int) -> List[NetworkInterface]:
         """获取设备的所有接口"""
-        return db.query(NetworkInterface).filter(NetworkInterface.device_id == device_id).all()
+        result = await db.execute(
+            select(NetworkInterface).where(NetworkInterface.device_id == device_id)
+        )
+        return result.scalars().all()
 
-    @staticmethod
-    def add_interface(db: Session, interface_data: dict) -> NetworkInterface:
+    @classmethod
+    async def add_interface(cls, db: AsyncSession, interface_data: dict, auto_commit: bool = True) -> NetworkInterface:
         """添加接口"""
         interface = NetworkInterface(**interface_data)
         db.add(interface)
-        db.commit()
-        db.refresh(interface)
+        await db.flush()
+        if auto_commit:
+            await db.commit()
         return interface
 
-    @staticmethod
-    def update_interface(db: Session, interface_id: int, interface_data: dict) -> Optional[NetworkInterface]:
+    @classmethod
+    async def update_interface(cls, db: AsyncSession, interface_id: int, interface_data: dict, auto_commit: bool = True) -> Optional[NetworkInterface]:
         """更新接口"""
-        interface = db.query(NetworkInterface).filter(NetworkInterface.id == interface_id).first()
-        if interface:
-            for key, value in interface_data.items():
-                if hasattr(interface, key):
-                    setattr(interface, key, value)
-            db.commit()
-            db.refresh(interface)
-        return interface
+        await db.execute(
+            update(NetworkInterface).where(NetworkInterface.id == interface_id).values(**interface_data)
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        result = await db.execute(
+            select(NetworkInterface).where(NetworkInterface.id == interface_id)
+        )
+        return result.scalars().first()
 
-    @staticmethod
-    def batch_update_interfaces(db: Session, device_id: int, interfaces_data: List[dict]) -> int:
+    @classmethod
+    async def batch_update_interfaces(cls, db: AsyncSession, device_id: int, interfaces_data: List[dict], auto_commit: bool = True) -> int:
         """批量更新设备接口"""
         # 删除旧接口
-        db.query(NetworkInterface).filter(NetworkInterface.device_id == device_id).delete()
+        await db.execute(
+            delete(NetworkInterface).where(NetworkInterface.device_id == device_id)
+        )
         # 添加新接口
         count = 0
         for data in interfaces_data:
@@ -141,23 +160,25 @@ class NetworkInterfaceDao:
             interface = NetworkInterface(**data)
             db.add(interface)
             count += 1
-        db.commit()
+        await db.flush()
+        if auto_commit:
+            await db.commit()
         return count
 
 
 class NetworkHostDao:
     """终端设备数据访问层"""
 
-    @staticmethod
-    def get_host_list(db: Session, page: int = 1, page_size: int = 10,
-                      is_online: bool = None, keyword: str = None) -> Dict[str, Any]:
+    @classmethod
+    async def get_host_list(cls, db: AsyncSession, page: int = 1, page_size: int = 10,
+                            is_online: bool = None, keyword: str = None) -> PageResponseModel:
         """获取终端列表"""
-        query = db.query(NetworkHost)
+        query = select(NetworkHost)
 
         if is_online is not None:
-            query = query.filter(NetworkHost.is_online == is_online)
+            query = query.where(NetworkHost.is_online == is_online)
         if keyword:
-            query = query.filter(
+            query = query.where(
                 or_(
                     NetworkHost.ip_address.like(f"%{keyword}%"),
                     NetworkHost.mac_address.like(f"%{keyword}%"),
@@ -165,268 +186,285 @@ class NetworkHostDao:
                 )
             )
 
-        total = query.count()
-        hosts = query.order_by(NetworkHost.last_seen.desc()).offset((page - 1) * page_size).limit(page_size).all()
+        query = query.order_by(desc(NetworkHost.last_seen))
+        result = await PageUtil.paginate(db, query, page, page_size, True)
+        return result
 
-        return {
-            "total": total,
-            "rows": [host.__dict__ for host in hosts]
-        }
-
-    @staticmethod
-    def get_host_by_ip(db: Session, ip_address: str) -> Optional[NetworkHost]:
+    @classmethod
+    async def get_host_by_ip(cls, db: AsyncSession, ip_address: str) -> Optional[NetworkHost]:
         """根据IP获取终端"""
-        return db.query(NetworkHost).filter(NetworkHost.ip_address == ip_address).first()
+        result = await db.execute(
+            select(NetworkHost).where(NetworkHost.ip_address == ip_address)
+        )
+        return result.scalars().first()
 
-    @staticmethod
-    def get_host_by_mac(db: Session, mac_address: str) -> Optional[NetworkHost]:
+    @classmethod
+    async def get_host_by_mac(cls, db: AsyncSession, mac_address: str) -> Optional[NetworkHost]:
         """根据MAC获取终端"""
-        return db.query(NetworkHost).filter(NetworkHost.mac_address == mac_address).first()
+        result = await db.execute(
+            select(NetworkHost).where(NetworkHost.mac_address == mac_address)
+        )
+        return result.scalars().first()
 
-    @staticmethod
-    def add_or_update_host(db: Session, host_data: dict) -> NetworkHost:
+    @classmethod
+    async def add_or_update_host(cls, db: AsyncSession, host_data: dict, auto_commit: bool = True) -> NetworkHost:
         """添加或更新终端"""
-        host = db.query(NetworkHost).filter(NetworkHost.ip_address == host_data.get('ip_address')).first()
+        host = await cls.get_host_by_ip(db, host_data.get('ip_address'))
         if host:
-            for key, value in host_data.items():
-                if hasattr(host, key):
-                    setattr(host, key, value)
-            host.last_seen = datetime.utcnow()
+            await db.execute(
+                update(NetworkHost).where(NetworkHost.id == host.id).values(**host_data)
+            )
         else:
             host = NetworkHost(**host_data)
             db.add(host)
-        db.commit()
-        db.refresh(host)
+        await db.flush()
+        if auto_commit:
+            await db.commit()
         return host
 
-    @staticmethod
-    def batch_add_hosts(db: Session, hosts_data: List[dict]) -> int:
+    @classmethod
+    async def batch_add_hosts(cls, db: AsyncSession, hosts_data: List[dict], auto_commit: bool = True) -> int:
         """批量添加终端"""
         count = 0
         for data in hosts_data:
-            host = db.query(NetworkHost).filter(NetworkHost.ip_address == data.get('ip_address')).first()
+            host = await cls.get_host_by_ip(db, data.get('ip_address'))
             if not host:
                 host = NetworkHost(**data)
                 db.add(host)
                 count += 1
             else:
-                for key, value in data.items():
-                    if hasattr(host, key):
-                        setattr(host, key, value)
-                host.last_seen = datetime.utcnow()
-        db.commit()
+                await db.execute(
+                    update(NetworkHost).where(NetworkHost.id == host.id).values(**data)
+                )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
         return count
 
 
 class IpPoolDao:
     """IP地址池数据访问层"""
 
-    @staticmethod
-    def get_pool_list(db: Session, page: int = 1, page_size: int = 10,
-                      keyword: str = None) -> Dict[str, Any]:
+    @classmethod
+    async def get_pool_list(cls, db: AsyncSession, page: int = 1, page_size: int = 10,
+                            keyword: str = None) -> PageResponseModel:
         """获取地址池列表"""
-        query = db.query(IpPool)
+        query = select(IpPool)
 
         if keyword:
-            query = query.filter(
+            query = query.where(
                 or_(
                     IpPool.name.like(f"%{keyword}%"),
                     IpPool.network_address.like(f"%{keyword}%")
                 )
             )
 
-        total = query.count()
-        pools = query.order_by(IpPool.id.desc()).offset((page - 1) * page_size).limit(page_size).all()
+        query = query.order_by(desc(IpPool.create_time))
+        result = await PageUtil.paginate(db, query, page, page_size, True)
+        return result
 
-        return {
-            "total": total,
-            "rows": [pool.__dict__ for pool in pools]
-        }
-
-    @staticmethod
-    def add_pool(db: Session, pool_data: dict) -> IpPool:
+    @classmethod
+    async def add_pool(cls, db: AsyncSession, pool_data: dict, auto_commit: bool = True) -> IpPool:
         """添加地址池"""
         pool = IpPool(**pool_data)
         db.add(pool)
-        db.commit()
-        db.refresh(pool)
+        await db.flush()
+        if auto_commit:
+            await db.commit()
         return pool
 
-    @staticmethod
-    def update_pool(db: Session, pool_id: int, pool_data: dict) -> Optional[IpPool]:
+    @classmethod
+    async def update_pool(cls, db: AsyncSession, pool_id: int, pool_data: dict, auto_commit: bool = True) -> Optional[IpPool]:
         """更新地址池"""
-        pool = db.query(IpPool).filter(IpPool.id == pool_id).first()
-        if pool:
-            for key, value in pool_data.items():
-                if hasattr(pool, key):
-                    setattr(pool, key, value)
-            db.commit()
-            db.refresh(pool)
-        return pool
+        await db.execute(
+            update(IpPool).where(IpPool.id == pool_id).values(**pool_data)
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        result = await db.execute(
+            select(IpPool).where(IpPool.id == pool_id)
+        )
+        return result.scalars().first()
 
-    @staticmethod
-    def delete_pool(db: Session, pool_id: int) -> bool:
+    @classmethod
+    async def delete_pool(cls, db: AsyncSession, pool_id: int, auto_commit: bool = True) -> bool:
         """删除地址池"""
-        pool = db.query(IpPool).filter(IpPool.id == pool_id).first()
-        if pool:
-            db.delete(pool)
-            db.commit()
-            return True
-        return False
+        await db.execute(
+            delete(IpPool).where(IpPool.id == pool_id)
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        return True
 
 
 class IpConflictDao:
     """IP冲突数据访问层"""
 
-    @staticmethod
-    def get_conflict_list(db: Session, page: int = 1, page_size: int = 10,
-                          resolved: bool = None) -> Dict[str, Any]:
+    @classmethod
+    async def get_conflict_list(cls, db: AsyncSession, page: int = 1, page_size: int = 10,
+                                resolved: bool = None) -> PageResponseModel:
         """获取冲突列表"""
-        query = db.query(IpConflict)
+        query = select(IpConflict)
 
         if resolved is not None:
-            query = query.filter(IpConflict.resolved == resolved)
+            query = query.where(IpConflict.resolved == resolved)
 
-        total = query.count()
-        conflicts = query.order_by(IpConflict.conflict_time.desc()).offset((page - 1) * page_size).limit(page_size).all()
+        query = query.order_by(desc(IpConflict.conflict_time))
+        result = await PageUtil.paginate(db, query, page, page_size, True)
+        return result
 
-        return {
-            "total": total,
-            "rows": [conflict.__dict__ for conflict in conflicts]
-        }
-
-    @staticmethod
-    def add_conflict(db: Session, conflict_data: dict) -> IpConflict:
+    @classmethod
+    async def add_conflict(cls, db: AsyncSession, conflict_data: dict, auto_commit: bool = True) -> IpConflict:
         """添加冲突记录"""
         conflict = IpConflict(**conflict_data)
         db.add(conflict)
-        db.commit()
-        db.refresh(conflict)
+        await db.flush()
+        if auto_commit:
+            await db.commit()
         return conflict
 
-    @staticmethod
-    def resolve_conflict(db: Session, conflict_id: int) -> bool:
+    @classmethod
+    async def resolve_conflict(cls, db: AsyncSession, conflict_id: int, auto_commit: bool = True) -> bool:
         """解决冲突"""
-        conflict = db.query(IpConflict).filter(IpConflict.id == conflict_id).first()
-        if conflict:
-            conflict.resolved = True
-            conflict.resolved_time = datetime.utcnow()
-            db.commit()
-            return True
-        return False
+        await db.execute(
+            update(IpConflict).where(IpConflict.id == conflict_id).values(
+                resolved=True,
+                resolved_time=datetime.utcnow()
+            )
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        return True
 
 
 class DeviceConnectionDao:
     """设备连接关系数据访问层"""
 
-    @staticmethod
-    def get_connections_by_device(db: Session, device_id: int) -> List[DeviceConnection]:
+    @classmethod
+    async def get_connections_by_device(cls, db: AsyncSession, device_id: int) -> List[DeviceConnection]:
         """获取设备的所有连接"""
-        return db.query(DeviceConnection).filter(
-            or_(
-                DeviceConnection.source_device_id == device_id,
-                DeviceConnection.target_device_id == device_id
+        result = await db.execute(
+            select(DeviceConnection).where(
+                or_(
+                    DeviceConnection.source_device_id == device_id,
+                    DeviceConnection.target_device_id == device_id
+                )
             )
-        ).all()
+        )
+        return result.scalars().all()
 
-    @staticmethod
-    def get_all_connections(db: Session) -> List[DeviceConnection]:
+    @classmethod
+    async def get_all_connections(cls, db: AsyncSession) -> List[DeviceConnection]:
         """获取所有连接"""
-        return db.query(DeviceConnection).all()
+        result = await db.execute(select(DeviceConnection))
+        return result.scalars().all()
 
-    @staticmethod
-    def add_connection(db: Session, connection_data: dict) -> DeviceConnection:
+    @classmethod
+    async def add_connection(cls, db: AsyncSession, connection_data: dict, auto_commit: bool = True) -> DeviceConnection:
         """添加连接"""
         connection = DeviceConnection(**connection_data)
         db.add(connection)
-        db.commit()
-        db.refresh(connection)
+        await db.flush()
+        if auto_commit:
+            await db.commit()
         return connection
 
-    @staticmethod
-    def delete_connection(db: Session, connection_id: int) -> bool:
+    @classmethod
+    async def delete_connection(cls, db: AsyncSession, connection_id: int, auto_commit: bool = True) -> bool:
         """删除连接"""
-        connection = db.query(DeviceConnection).filter(DeviceConnection.id == connection_id).first()
-        if connection:
-            db.delete(connection)
-            db.commit()
-            return True
-        return False
+        await db.execute(
+            delete(DeviceConnection).where(DeviceConnection.id == connection_id)
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        return True
 
-    @staticmethod
-    def batch_add_connections(db: Session, connections_data: List[dict]) -> int:
+    @classmethod
+    async def batch_add_connections(cls, db: AsyncSession, connections_data: List[dict], auto_commit: bool = True) -> int:
         """批量添加连接"""
         count = 0
         for data in connections_data:
             connection = DeviceConnection(**data)
             db.add(connection)
             count += 1
-        db.commit()
+        await db.flush()
+        if auto_commit:
+            await db.commit()
         return count
 
 
 class ScheduledTaskDao:
     """定时任务数据访问层"""
 
-    @staticmethod
-    def get_task_list(db: Session, page: int = 1, page_size: int = 10,
-                      enabled: bool = None) -> Dict[str, Any]:
+    @classmethod
+    async def get_task_list(cls, db: AsyncSession, page: int = 1, page_size: int = 10,
+                            enabled: bool = None) -> PageResponseModel:
         """获取任务列表"""
-        query = db.query(ScheduledTask)
+        query = select(ScheduledTask)
 
         if enabled is not None:
-            query = query.filter(ScheduledTask.enabled == enabled)
+            query = query.where(ScheduledTask.enabled == enabled)
 
-        total = query.count()
-        tasks = query.order_by(ScheduledTask.id.desc()).offset((page - 1) * page_size).limit(page_size).all()
+        query = query.order_by(desc(ScheduledTask.create_time))
+        result = await PageUtil.paginate(db, query, page, page_size, True)
+        return result
 
-        return {
-            "total": total,
-            "rows": [task.__dict__ for task in tasks]
-        }
-
-    @staticmethod
-    def get_enabled_tasks(db: Session) -> List[ScheduledTask]:
+    @classmethod
+    async def get_enabled_tasks(cls, db: AsyncSession) -> List[ScheduledTask]:
         """获取所有启用的任务"""
-        return db.query(ScheduledTask).filter(ScheduledTask.enabled == True).all()
+        result = await db.execute(
+            select(ScheduledTask).where(ScheduledTask.enabled == True)
+        )
+        return result.scalars().all()
 
-    @staticmethod
-    def add_task(db: Session, task_data: dict) -> ScheduledTask:
+    @classmethod
+    async def add_task(cls, db: AsyncSession, task_data: dict, auto_commit: bool = True) -> ScheduledTask:
         """添加任务"""
         task = ScheduledTask(**task_data)
         db.add(task)
-        db.commit()
-        db.refresh(task)
+        await db.flush()
+        if auto_commit:
+            await db.commit()
         return task
 
-    @staticmethod
-    def update_task(db: Session, task_id: int, task_data: dict) -> Optional[ScheduledTask]:
+    @classmethod
+    async def update_task(cls, db: AsyncSession, task_id: int, task_data: dict, auto_commit: bool = True) -> Optional[ScheduledTask]:
         """更新任务"""
-        task = db.query(ScheduledTask).filter(ScheduledTask.id == task_id).first()
-        if task:
-            for key, value in task_data.items():
-                if hasattr(task, key):
-                    setattr(task, key, value)
-            db.commit()
-            db.refresh(task)
-        return task
+        await db.execute(
+            update(ScheduledTask).where(ScheduledTask.id == task_id).values(**task_data)
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        result = await db.execute(
+            select(ScheduledTask).where(ScheduledTask.id == task_id)
+        )
+        return result.scalars().first()
 
-    @staticmethod
-    def delete_task(db: Session, task_id: int) -> bool:
+    @classmethod
+    async def delete_task(cls, db: AsyncSession, task_id: int, auto_commit: bool = True) -> bool:
         """删除任务"""
-        task = db.query(ScheduledTask).filter(ScheduledTask.id == task_id).first()
-        if task:
-            db.delete(task)
-            db.commit()
-            return True
-        return False
+        await db.execute(
+            delete(ScheduledTask).where(ScheduledTask.id == task_id)
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        return True
 
-    @staticmethod
-    def update_task_run_time(db: Session, task_id: int) -> bool:
+    @classmethod
+    async def update_task_run_time(cls, db: AsyncSession, task_id: int, auto_commit: bool = True) -> bool:
         """更新任务执行时间"""
-        task = db.query(ScheduledTask).filter(ScheduledTask.id == task_id).first()
-        if task:
-            task.last_run_time = datetime.utcnow()
-            db.commit()
-            return True
-        return False
+        await db.execute(
+            update(ScheduledTask).where(ScheduledTask.id == task_id).values(
+                last_run_time=datetime.utcnow()
+            )
+        )
+        await db.flush()
+        if auto_commit:
+            await db.commit()
+        return True
