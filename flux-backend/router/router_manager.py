@@ -75,6 +75,9 @@ from module_network.controller.digital_twin_intent_controller import (
 from module_network.controller.sla_qos_nat_vpn_lb_controller import (
     slaController, qosController, natController, vpnController, loadBalanceController
 )
+from module_network.controller.policy_compliance_lifecycle_controller import (
+    securityPolicyController, compliancePolicyController, ipLifecycleController, orchestrationController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -170,6 +173,10 @@ admin_controllers = [
     {'router': natController, 'tags': ['网络管理-NAT管理']},
     {'router': vpnController, 'tags': ['网络管理-VPN管理']},
     {'router': loadBalanceController, 'tags': ['网络管理-负载均衡']},
+    {'router': securityPolicyController, 'tags': ['网络管理-安全策略']},
+    {'router': compliancePolicyController, 'tags': ['网络管理-合规管理']},
+    {'router': ipLifecycleController, 'tags': ['网络管理-IP生命周期']},
+    {'router': orchestrationController, 'tags': ['网络管理-自动化编排']},
 ]
 
 app_controllers = [
