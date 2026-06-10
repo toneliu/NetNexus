@@ -107,6 +107,10 @@ from module_network.controller.policy_compliance_batch_controller import (
     policyComplianceController, batchConfigController, benchmarkController,
     topologyNodeController, deviceHealthCheckController
 )
+from module_network.controller.template_engine_firmware_controller import (
+    advancedTemplateController, firmwareRepoController, performanceDashboardController,
+    metricDefinitionController, auditLogController, configBaselineController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -245,6 +249,12 @@ admin_controllers = [
     {'router': benchmarkController, 'tags': ['网络管理-基准测试']},
     {'router': topologyNodeController, 'tags': ['网络管理-拓扑节点']},
     {'router': deviceHealthCheckController, 'tags': ['网络管理-设备健康']},
+    {'router': advancedTemplateController, 'tags': ['网络管理-高级模板']},
+    {'router': firmwareRepoController, 'tags': ['网络管理-固件仓库']},
+    {'router': performanceDashboardController, 'tags': ['网络管理-性能仪表板']},
+    {'router': metricDefinitionController, 'tags': ['网络管理-指标定义']},
+    {'router': auditLogController, 'tags': ['网络管理-审计日志']},
+    {'router': configBaselineController, 'tags': ['网络管理-配置基线']},
 ]
 
 app_controllers = [
