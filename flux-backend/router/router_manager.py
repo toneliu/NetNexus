@@ -103,6 +103,10 @@ from module_network.controller.netflow_rack_visual_controller import (
     flowCollectorController, deviceEnvironmentController, rackUnitController,
     backupPolicyController, eventCorrelationController, capacityForecastController
 )
+from module_network.controller.policy_compliance_batch_controller import (
+    policyComplianceController, batchConfigController, benchmarkController,
+    topologyNodeController, deviceHealthCheckController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -236,6 +240,11 @@ admin_controllers = [
     {'router': backupPolicyController, 'tags': ['网络管理-备份策略']},
     {'router': eventCorrelationController, 'tags': ['网络管理-事件关联']},
     {'router': capacityForecastController, 'tags': ['网络管理-容量预测']},
+    {'router': policyComplianceController, 'tags': ['网络管理-策略合规']},
+    {'router': batchConfigController, 'tags': ['网络管理-批量配置']},
+    {'router': benchmarkController, 'tags': ['网络管理-基准测试']},
+    {'router': topologyNodeController, 'tags': ['网络管理-拓扑节点']},
+    {'router': deviceHealthCheckController, 'tags': ['网络管理-设备健康']},
 ]
 
 app_controllers = [
