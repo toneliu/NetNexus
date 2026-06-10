@@ -36,6 +36,9 @@ from module_network.controller.ip_mac_apply_controller import ipMacApplyControll
 from module_network.controller.device_ledger_controller import (
     roomController, cabinetController, deviceLedgerController, maintenanceController
 )
+from module_network.controller.plugin_controller import (
+    pluginController, configBackupController, inspectionController, trafficController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -77,6 +80,10 @@ admin_controllers = [
     {'router': cabinetController, 'tags': ['网络管理-机柜管理']},
     {'router': deviceLedgerController, 'tags': ['网络管理-设备台账']},
     {'router': maintenanceController, 'tags': ['网络管理-维护记录']},
+    {'router': pluginController, 'tags': ['网络管理-插件管理']},
+    {'router': configBackupController, 'tags': ['网络管理-配置备份']},
+    {'router': inspectionController, 'tags': ['网络管理-巡检管理']},
+    {'router': trafficController, 'tags': ['网络管理-流量监控']},
 ]
 
 app_controllers = [
