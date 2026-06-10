@@ -43,6 +43,10 @@ from module_network.controller.web_ssh_controller import webSshController
 from module_network.controller.discovery_alert_controller import (
     discoveryController, alertController, topologyController
 )
+from module_network.controller.advanced_controller import (
+    deviceGroupController, batchCommandController, userCommandController,
+    deviceTagController, configVersionController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -92,6 +96,11 @@ admin_controllers = [
     {'router': discoveryController, 'tags': ['网络管理-设备发现']},
     {'router': alertController, 'tags': ['网络管理-告警管理']},
     {'router': topologyController, 'tags': ['网络管理-网络拓扑']},
+    {'router': deviceGroupController, 'tags': ['网络管理-设备分组']},
+    {'router': batchCommandController, 'tags': ['网络管理-批量命令']},
+    {'router': userCommandController, 'tags': ['网络管理-自定义命令']},
+    {'router': deviceTagController, 'tags': ['网络管理-设备标签']},
+    {'router': configVersionController, 'tags': ['网络管理-配置版本']},
 ]
 
 app_controllers = [
