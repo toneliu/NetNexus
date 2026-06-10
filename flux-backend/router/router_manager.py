@@ -61,6 +61,9 @@ from module_network.controller.advanced_analytics_controller import (
     automationScriptController, capacityPlanController, securityScanController,
     behaviorAnalysisController, apiManagementController
 )
+from module_network.controller.wireless_tenant_report_controller import (
+    wirelessController, tenantController, reportController, ztpController, simulationController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -135,6 +138,11 @@ admin_controllers = [
     {'router': securityScanController, 'tags': ['网络管理-安全扫描']},
     {'router': behaviorAnalysisController, 'tags': ['网络管理-行为分析']},
     {'router': apiManagementController, 'tags': ['网络管理-API管理']},
+    {'router': wirelessController, 'tags': ['网络管理-无线网络']},
+    {'router': tenantController, 'tags': ['网络管理-租户管理']},
+    {'router': reportController, 'tags': ['网络管理-报表管理']},
+    {'router': ztpController, 'tags': ['网络管理-零配置部署']},
+    {'router': simulationController, 'tags': ['网络管理-网络仿真']},
 ]
 
 app_controllers = [
