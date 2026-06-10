@@ -39,6 +39,7 @@ from module_network.controller.device_ledger_controller import (
 from module_network.controller.plugin_controller import (
     pluginController, configBackupController, inspectionController, trafficController
 )
+from module_network.controller.web_ssh_controller import webSshController
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -84,6 +85,7 @@ admin_controllers = [
     {'router': configBackupController, 'tags': ['网络管理-配置备份']},
     {'router': inspectionController, 'tags': ['网络管理-巡检管理']},
     {'router': trafficController, 'tags': ['网络管理-流量监控']},
+    {'router': webSshController, 'tags': ['网络管理-WebSSH']},
 ]
 
 app_controllers = [
