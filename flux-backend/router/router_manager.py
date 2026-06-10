@@ -111,6 +111,10 @@ from module_network.controller.template_engine_firmware_controller import (
     advancedTemplateController, firmwareRepoController, performanceDashboardController,
     metricDefinitionController, auditLogController, configBaselineController
 )
+from module_network.controller.config_diff_diagnostic_controller import (
+    configDiffController, batchOperationController, diagnosticController,
+    assetController, knowledgeController, configSnippetController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -255,6 +259,12 @@ admin_controllers = [
     {'router': metricDefinitionController, 'tags': ['网络管理-指标定义']},
     {'router': auditLogController, 'tags': ['网络管理-审计日志']},
     {'router': configBaselineController, 'tags': ['网络管理-配置基线']},
+    {'router': configDiffController, 'tags': ['网络管理-配置对比']},
+    {'router': batchOperationController, 'tags': ['网络管理-批量操作']},
+    {'router': diagnosticController, 'tags': ['网络管理-诊断工具']},
+    {'router': assetController, 'tags': ['网络管理-资产管理']},
+    {'router': knowledgeController, 'tags': ['网络管理-知识库']},
+    {'router': configSnippetController, 'tags': ['网络管理-配置片段']},
 ]
 
 app_controllers = [
