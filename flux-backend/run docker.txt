@@ -1,0 +1,1 @@
+docker run --name fastapi --workdir /app/server -it -v .\flux-backend:/app/server  -p 9099:9099 python310:1.0 stdbuf -oL python /app/server/app.py --env=dev

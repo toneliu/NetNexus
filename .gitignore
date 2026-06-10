@@ -1,0 +1,92 @@
+# ==================== 通用 ====================
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ==================== IDE ====================
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.local
+
+# ==================== CodeGraph ====================
+.codegraph/
+
+# ==================== Python ====================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.manifest
+*.spec
+
+# 虚拟环境
+env/
+venv/
+.venv/
+ENV/
+
+# Python 工具缓存
+.mypy_cache/
+.dmypy.json
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+coverage.xml
+htmlcov/
+
+# ==================== Node.js ====================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==================== 日志 ====================
+logs/
+*.log
+
+# ==================== 环境配置（含敏感信息） ====================
+# 后端 .env 含数据库密码、JWT密钥等，不提交
+flux-backend/.env
+flux-backend/.env.dev
+flux-backend/.env.prod
+
+# ==================== 构建产物 ====================
+flux-frontend/html/
+flux-frontend/dist/
+
+# ==================== 测试/临时文件 ====================
+# 后端根目录的测试脚本和生成文件
+flux-backend/test_*.py
+flux-backend/test_*.docx
+flux-backend/generated_doc.docx
+flux-backend/create_*.py
+flux-backend/docxplt_test.py
+flux-backend/recreate_tables.py
+# 根目录测试文件
+test_frontend_*.js
+test_frontend_*.html
+
+# ==================== 缓存/打包 ====================
+flux-backend/wheels/
+*.whl
+pip-log.txt
+
+# ==================== Docker 数据卷 ====================
+docker/data/
+docker/log/
+
+# ==================== 敏感模板排除 ====================
+# .env.prod-templates 和 .env.prod-docker-templates 是模板文件，不含真实密码，可以提交

@@ -1,0 +1,76 @@
+import paramiko
+from typing import List, Dict, Any, Optional
+from netmiko import ConnectHandler
+
+class SSHUtil:
+    @staticmethod
+    def send_commands_sync(host: str, username: str, password: str, commands: List[str], device_type: str = "huawei") -> Dict[str, Any]:
+        """
+        使用paramiko同步方式发送SSH命令
+        
+        Args:
+            host: 主机地址
+            username: 用户名
+            password: 密码
+            commands: 命令列表
+            device_type: 设备类型，默认"huawei"（保留参数，未使用）
+        
+        Returns:
+            执行结果字典
+        """
+        try:
+            ssh = paramiko.SSHClient()
+            ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            ssh.connect(host, username=username, password=password, timeout=30)
+            channel = ssh.invoke_shell()
+            channel.send('system-view\n')
+            results = []
+            for cmd in commands:
+                channel.send(f"{cmd}\n")
+                results.append({"command": cmd, "status": "success"})
+            channel.send('quit\n')
+            # channel.close()
+            # ssh.close()
+            return {
+                "success": True,
+                "msg": "配置下发成功",
+                "results": results
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "msg": f"配置下发失败: {str(e)}",
+                "results": []
+            }
+            
+    @staticmethod
+    def format_mac_address(mac: str) -> str:
+        """
+        格式化MAC地址为4位一组用-分隔的格式
+        
+        Args:
+            mac: 原始MAC地址
+            
+        Returns:
+            格式化后的MAC地址
+        """
+        mac_clean = mac.replace(':', '').replace('-', '').replace(' ', '').upper()
+        return '-'.join([mac_clean[i:i+4] for i in range(0, len(mac_clean), 4)])
+        
+    @staticmethod
+    def prepare_arp_commands(bindings: List[Dict[str, Any]]) -> List[str]:
+        """
+        准备ARP静态绑定命令
+        
+        Args:
+            bindings: 绑定配置列表
+            
+        Returns:
+            命令列表
+        """
+        commands = []
+        for binding in bindings:
+            mac_fmt = SSHUtil.format_mac_address(binding['mac'])
+            cmd = f"arp static {binding['ip']} {mac_fmt}"
+            commands.append(cmd)
+        return commands 
