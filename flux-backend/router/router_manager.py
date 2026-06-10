@@ -123,6 +123,11 @@ from module_network.controller.config_management_enhanced_controller import (
     firmwareUpgradePlanController, monitorDashboardController,
     batchConfigJobController, documentEnhancedController
 )
+from module_network.controller.config_management_enhanced_controller import (
+    configTemplateLibraryController, configSnippetLibraryController,
+    firmwareUpgradePlanController, monitorDashboardController,
+    batchConfigJobController, documentEnhancedController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
