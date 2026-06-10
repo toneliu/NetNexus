@@ -86,6 +86,11 @@ from module_network.controller.ansible_snmp_polling_controller import (
     ansibleController, snmpPollingController, configRollbackController,
     backupScheduleController, baselineController, rootCauseController
 )
+from module_network.controller.device_lifecycle_compliance_controller import (
+    deviceLifecycleController, configComplianceController, deviceMonitorController,
+    performanceRecommendationController, vendorAdapterController,
+    changeWindowController, maintenanceCalendarController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -196,6 +201,13 @@ admin_controllers = [
     {'router': backupScheduleController, 'tags': ['网络管理-备份计划']},
     {'router': baselineController, 'tags': ['网络管理-性能基线']},
     {'router': rootCauseController, 'tags': ['网络管理-根因分析']},
+    {'router': deviceLifecycleController, 'tags': ['网络管理-设备生命周期']},
+    {'router': configComplianceController, 'tags': ['网络管理-配置合规']},
+    {'router': deviceMonitorController, 'tags': ['网络管理-设备监控']},
+    {'router': performanceRecommendationController, 'tags': ['网络管理-性能优化']},
+    {'router': vendorAdapterController, 'tags': ['网络管理-厂商适配器']},
+    {'router': changeWindowController, 'tags': ['网络管理-变更窗口']},
+    {'router': maintenanceCalendarController, 'tags': ['网络管理-维护日历']},
 ]
 
 app_controllers = [
