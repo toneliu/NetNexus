@@ -51,6 +51,9 @@ from module_network.controller.snmp_trap_workflow_controller import (
     snmpTrapController, configTemplateController, workflowController,
     performanceController, eventLogController
 )
+from module_network.controller.vlan_acl_firmware_controller import (
+    vlanController, aclController, firmwareController, complianceController, bandwidthReportController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -110,6 +113,11 @@ admin_controllers = [
     {'router': workflowController, 'tags': ['网络管理-自动化工作流']},
     {'router': performanceController, 'tags': ['网络管理-性能监控']},
     {'router': eventLogController, 'tags': ['网络管理-事件日志']},
+    {'router': vlanController, 'tags': ['网络管理-VLAN管理']},
+    {'router': aclController, 'tags': ['网络管理-ACL管理']},
+    {'router': firmwareController, 'tags': ['网络管理-固件管理']},
+    {'router': complianceController, 'tags': ['网络管理-合规检查']},
+    {'router': bandwidthReportController, 'tags': ['网络管理-带宽报表']},
 ]
 
 app_controllers = [
