@@ -99,6 +99,10 @@ from module_network.controller.cdp_service_monitor_controller import (
     lldpController, serviceMonitorController, cableController,
     patchPanelController, alertEscalationController, portMappingController
 )
+from module_network.controller.netflow_rack_visual_controller import (
+    flowCollectorController, deviceEnvironmentController, rackUnitController,
+    backupPolicyController, eventCorrelationController, capacityForecastController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -226,6 +230,12 @@ admin_controllers = [
     {'router': patchPanelController, 'tags': ['网络管理-配线架']},
     {'router': alertEscalationController, 'tags': ['网络管理-告警升级']},
     {'router': portMappingController, 'tags': ['网络管理-端口映射']},
+    {'router': flowCollectorController, 'tags': ['网络管理-NetFlow采集器']},
+    {'router': deviceEnvironmentController, 'tags': ['网络管理-设备环境']},
+    {'router': rackUnitController, 'tags': ['网络管理-机柜U位']},
+    {'router': backupPolicyController, 'tags': ['网络管理-备份策略']},
+    {'router': eventCorrelationController, 'tags': ['网络管理-事件关联']},
+    {'router': capacityForecastController, 'tags': ['网络管理-容量预测']},
 ]
 
 app_controllers = [
