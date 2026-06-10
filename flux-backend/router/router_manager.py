@@ -95,6 +95,10 @@ from module_network.controller.automation_engine_controller import (
     automationEngineController, configTemplateController,
     securityAuditController, networkBaselineController
 )
+from module_network.controller.cdp_service_monitor_controller import (
+    lldpController, serviceMonitorController, cableController,
+    patchPanelController, alertEscalationController, portMappingController
+)
 
 admin_controllers = [
     {'router': loginController, 'tags': ['登录模块']},
@@ -216,6 +220,12 @@ admin_controllers = [
     {'router': configTemplateController, 'tags': ['网络管理-配置模板管理']},
     {'router': securityAuditController, 'tags': ['网络管理-安全审计']},
     {'router': networkBaselineController, 'tags': ['网络管理-网络基线']},
+    {'router': lldpController, 'tags': ['网络管理-链路发现']},
+    {'router': serviceMonitorController, 'tags': ['网络管理-服务监控']},
+    {'router': cableController, 'tags': ['网络管理-线缆管理']},
+    {'router': patchPanelController, 'tags': ['网络管理-配线架']},
+    {'router': alertEscalationController, 'tags': ['网络管理-告警升级']},
+    {'router': portMappingController, 'tags': ['网络管理-端口映射']},
 ]
 
 app_controllers = [
