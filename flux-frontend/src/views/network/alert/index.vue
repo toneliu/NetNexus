@@ -104,37 +104,39 @@
     <el-table v-loading="loading" :data="alertList" border>
       <el-table-column label="级别" width="80" align="center">
         <template #default="{ row }">
-          <el-tag :type="getLevelType(row.alert_level)" effect="dark" size="small">
-            {{ getLevelLabel(row.alert_level) }}
+          <el-tag :type="getLevelType(row.alertLevel || row.alert_level)" effect="dark" size="small">
+            {{ getLevelLabel(row.alertLevel || row.alert_level) }}
           </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="告警标题" prop="title" min-width="200" show-overflow-tooltip />
       <el-table-column label="设备" width="150">
         <template #default="{ row }">
-          {{ row.device_name || '-' }}
-          <br><small>{{ row.device_ip }}</small>
+          {{ row.deviceName || row.device_name || '-' }}
+          <br><small>{{ row.deviceIp || row.device_ip }}</small>
         </template>
       </el-table-column>
       <el-table-column label="类型" width="100">
         <template #default="{ row }">
-          <el-tag size="small">{{ getTypeLabel(row.alert_type) }}</el-tag>
+          <el-tag size="small">{{ getTypeLabel(row.alertType || row.alert_type) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="100" align="center">
         <template #default="{ row }">
-          <el-tag :type="row.is_resolved ? 'success' : 'danger'" size="small">
-            {{ row.is_resolved ? '已解决' : '未解决' }}
+          <el-tag :type="(row.isResolved || row.is_resolved) ? 'success' : 'danger'" size="small">
+            {{ (row.isResolved || row.is_resolved) ? '已解决' : '未解决' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="时间" prop="create_time" width="180" />
+      <el-table-column label="时间" width="180">
+        <template #default="{ row }">{{ row.createTime || row.create_time || '-' }}</template>
+      </el-table-column>
       <el-table-column label="操作" width="150" fixed="right">
         <template #default="{ row }">
-          <el-button v-if="!row.is_read" type="primary" link @click="handleRead(row)">
+          <el-button v-if="!(row.isRead || row.is_read)" type="primary" link @click="handleRead(row)">
             <el-icon><View /></el-icon>已读
           </el-button>
-          <el-button v-if="!row.is_resolved" type="success" link @click="handleResolve(row)">
+          <el-button v-if="!(row.isResolved || row.is_resolved)" type="success" link @click="handleResolve(row)">
             <el-icon><Check /></el-icon>解决
           </el-button>
         </template>

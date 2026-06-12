@@ -76,7 +76,11 @@ app.include_router(switchController)
 
 # 打印所有路由，便于排查404/405
 for route in app.routes:
-    print(f"ROUTE: {route.path} METHODS: {route.methods}")
+    methods = getattr(route, 'methods', None)
+    if methods:
+        print(f"ROUTE: {route.path} METHODS: {methods}")
+    else:
+        print(f"ROUTE: {route.path} TYPE: WebSocket")
 
 @app.exception_handler(FastAPIRequestValidationError)
 async def validation_exception_handler(request, exc):

@@ -77,7 +77,7 @@ async def get_engines(page: int = Query(1, ge=1), page_size: int = Query(10, ge=
     try:
         service = AutomationEngineService(db)
         result = await service.get_engine_list(page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -90,7 +90,7 @@ async def get_tasks(
     try:
         service = AutomationEngineService(db)
         result = await service.get_task_list(page, page_size, task_type, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -115,7 +115,6 @@ async def get_task(task_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @automationEngineController.post("/tasks")
-@Log(title="自动化引擎", business_type=BusinessType.INSERT)
 async def add_task(task: AutomationTaskCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AutomationEngineService(db)
@@ -131,7 +130,6 @@ async def add_task(task: AutomationTaskCreate, db: AsyncSession = Depends(get_db
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @automationEngineController.put("/tasks/{task_id}")
-@Log(title="自动化引擎", business_type=BusinessType.UPDATE)
 async def update_task(task_id: int, task: AutomationTaskCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AutomationEngineService(db)
@@ -148,7 +146,6 @@ async def update_task(task_id: int, task: AutomationTaskCreate, db: AsyncSession
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @automationEngineController.delete("/tasks/{task_id}")
-@Log(title="自动化引擎", business_type=BusinessType.DELETE)
 async def delete_task(task_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AutomationEngineService(db)
@@ -158,7 +155,6 @@ async def delete_task(task_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @automationEngineController.post("/tasks/{task_id}/execute")
-@Log(title="自动化引擎", business_type=BusinessType.INSERT)
 async def execute_task(task_id: int, execution: TaskExecutionCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AutomationEngineService(db)
@@ -181,7 +177,7 @@ async def get_executions(
     try:
         service = AutomationEngineService(db)
         result = await service.get_execution_list(page, page_size, task_id, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -199,7 +195,7 @@ async def get_template_list(
     try:
         service = ConfigTemplateService(db)
         result = await service.get_template_list(page, page_size, vendor, template_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -224,7 +220,6 @@ async def get_template(template_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @configTemplateController.post("")
-@Log(title="配置模板管理", business_type=BusinessType.INSERT)
 async def add_template(template: ConfigTemplateCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigTemplateService(db)
@@ -238,7 +233,6 @@ async def add_template(template: ConfigTemplateCreate, db: AsyncSession = Depend
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @configTemplateController.put("/{template_id}")
-@Log(title="配置模板管理", business_type=BusinessType.UPDATE)
 async def update_template(template_id: int, template: ConfigTemplateCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigTemplateService(db)
@@ -253,7 +247,6 @@ async def update_template(template_id: int, template: ConfigTemplateCreate, db: 
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @configTemplateController.delete("/{template_id}")
-@Log(title="配置模板管理", business_type=BusinessType.DELETE)
 async def delete_template(template_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigTemplateService(db)
@@ -287,7 +280,7 @@ async def get_audit_rules(
     try:
         service = SecurityAuditService(db)
         result = await service.get_rule_list(page, page_size, category, compliance_standard)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -310,7 +303,6 @@ async def get_audit_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @securityAuditController.post("/rules")
-@Log(title="安全审计", business_type=BusinessType.INSERT)
 async def add_audit_rule(rule: SecurityAuditRuleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SecurityAuditService(db)
@@ -320,7 +312,6 @@ async def add_audit_rule(rule: SecurityAuditRuleCreate, db: AsyncSession = Depen
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @securityAuditController.put("/rules/{rule_id}")
-@Log(title="安全审计", business_type=BusinessType.UPDATE)
 async def update_audit_rule(rule_id: int, rule: SecurityAuditRuleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SecurityAuditService(db)
@@ -332,7 +323,6 @@ async def update_audit_rule(rule_id: int, rule: SecurityAuditRuleCreate, db: Asy
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @securityAuditController.delete("/rules/{rule_id}")
-@Log(title="安全审计", business_type=BusinessType.DELETE)
 async def delete_audit_rule(rule_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = SecurityAuditService(db)
@@ -350,12 +340,11 @@ async def get_audit_tasks(
     try:
         service = SecurityAuditService(db)
         result = await service.get_task_list(page, page_size, audit_type, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @securityAuditController.post("/tasks")
-@Log(title="安全审计", business_type=BusinessType.INSERT)
 async def add_audit_task(task: SecurityAuditTaskCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SecurityAuditService(db)
@@ -378,7 +367,7 @@ async def get_audit_results(
     try:
         service = SecurityAuditService(db)
         result = await service.get_result_list(task_id, page, page_size, check_result)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -396,7 +385,7 @@ async def get_baseline_list(
     try:
         service = BaselineService(db)
         result = await service.get_baseline_list(page, page_size, baseline_type, vendor)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -421,7 +410,6 @@ async def get_baseline(baseline_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @networkBaselineController.post("")
-@Log(title="网络基线", business_type=BusinessType.INSERT)
 async def add_baseline(baseline: NetworkBaselineCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BaselineService(db)
@@ -434,7 +422,6 @@ async def add_baseline(baseline: NetworkBaselineCreate, db: AsyncSession = Depen
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @networkBaselineController.put("/{baseline_id}")
-@Log(title="网络基线", business_type=BusinessType.UPDATE)
 async def update_baseline(baseline_id: int, baseline: NetworkBaselineCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BaselineService(db)
@@ -449,7 +436,6 @@ async def update_baseline(baseline_id: int, baseline: NetworkBaselineCreate, db:
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @networkBaselineController.delete("/{baseline_id}")
-@Log(title="网络基线", business_type=BusinessType.DELETE)
 async def delete_baseline(baseline_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = BaselineService(db)
@@ -466,6 +452,6 @@ async def get_baseline_checks(
     try:
         service = BaselineService(db)
         result = await service.get_check_list(baseline_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))

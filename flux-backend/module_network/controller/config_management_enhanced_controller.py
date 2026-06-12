@@ -90,7 +90,7 @@ async def get_template_list(
     try:
         service = ConfigTemplateLibraryService(db)
         result = await service.get_template_list(page, page_size, category, vendor)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -115,7 +115,6 @@ async def get_template(template_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @configTemplateLibraryController.post("")
-@Log(title="配置模板库", business_type=BusinessType.INSERT)
 async def add_template(template: ConfigTemplateCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigTemplateLibraryService(db)
@@ -129,7 +128,6 @@ async def add_template(template: ConfigTemplateCreate, db: AsyncSession = Depend
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @configTemplateLibraryController.put("/{template_id}")
-@Log(title="配置模板库", business_type=BusinessType.UPDATE)
 async def update_template(template_id: int, template: ConfigTemplateCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigTemplateLibraryService(db)
@@ -144,7 +142,6 @@ async def update_template(template_id: int, template: ConfigTemplateCreate, db: 
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @configTemplateLibraryController.delete("/{template_id}")
-@Log(title="配置模板库", business_type=BusinessType.DELETE)
 async def delete_template(template_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigTemplateLibraryService(db)
@@ -178,7 +175,7 @@ async def get_snippet_list(
     try:
         service = ConfigSnippetLibraryService(db)
         result = await service.get_snippet_list(page, page_size, category, vendor)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -192,7 +189,6 @@ async def get_all_snippets(category: Optional[str] = Query(None), db: AsyncSessi
         return ResponseUtil.error(msg=str(e))
 
 @configSnippetLibraryController.post("")
-@Log(title="配置片段库", business_type=BusinessType.INSERT)
 async def add_snippet(snippet: ConfigSnippetCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigSnippetLibraryService(db)
@@ -206,7 +202,6 @@ async def add_snippet(snippet: ConfigSnippetCreate, db: AsyncSession = Depends(g
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @configSnippetLibraryController.put("/{snippet_id}")
-@Log(title="配置片段库", business_type=BusinessType.UPDATE)
 async def update_snippet(snippet_id: int, snippet: ConfigSnippetCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigSnippetLibraryService(db)
@@ -221,7 +216,6 @@ async def update_snippet(snippet_id: int, snippet: ConfigSnippetCreate, db: Asyn
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @configSnippetLibraryController.delete("/{snippet_id}")
-@Log(title="配置片段库", business_type=BusinessType.DELETE)
 async def delete_snippet(snippet_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigSnippetLibraryService(db)
@@ -243,7 +237,7 @@ async def get_plan_list(
     try:
         service = FirmwareUpgradePlanService(db)
         result = await service.get_plan_list(page, page_size, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -259,7 +253,6 @@ async def get_plan(plan_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @firmwareUpgradePlanController.post("")
-@Log(title="固件升级计划", business_type=BusinessType.INSERT)
 async def add_plan(plan: FirmwareUpgradePlanCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = FirmwareUpgradePlanService(db)
@@ -274,7 +267,6 @@ async def add_plan(plan: FirmwareUpgradePlanCreate, db: AsyncSession = Depends(g
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @firmwareUpgradePlanController.put("/{plan_id}")
-@Log(title="固件升级计划", business_type=BusinessType.UPDATE)
 async def update_plan(plan_id: int, plan: FirmwareUpgradePlanCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = FirmwareUpgradePlanService(db)
@@ -289,7 +281,6 @@ async def update_plan(plan_id: int, plan: FirmwareUpgradePlanCreate, db: AsyncSe
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @firmwareUpgradePlanController.delete("/{plan_id}")
-@Log(title="固件升级计划", business_type=BusinessType.DELETE)
 async def delete_plan(plan_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = FirmwareUpgradePlanService(db)
@@ -311,7 +302,7 @@ async def get_dashboard_list(
     try:
         service = MonitorDashboardService(db)
         result = await service.get_dashboard_list(page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -336,7 +327,6 @@ async def get_dashboard(dashboard_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @monitorDashboardController.post("")
-@Log(title="监控大屏", business_type=BusinessType.INSERT)
 async def add_dashboard(dashboard: MonitorDashboardCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = MonitorDashboardService(db)
@@ -348,7 +338,6 @@ async def add_dashboard(dashboard: MonitorDashboardCreate, db: AsyncSession = De
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @monitorDashboardController.put("/{dashboard_id}")
-@Log(title="监控大屏", business_type=BusinessType.UPDATE)
 async def update_dashboard(dashboard_id: int, dashboard: MonitorDashboardCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = MonitorDashboardService(db)
@@ -363,7 +352,6 @@ async def update_dashboard(dashboard_id: int, dashboard: MonitorDashboardCreate,
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @monitorDashboardController.delete("/{dashboard_id}")
-@Log(title="监控大屏", business_type=BusinessType.DELETE)
 async def delete_dashboard(dashboard_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = MonitorDashboardService(db)
@@ -386,7 +374,7 @@ async def get_job_list(
     try:
         service = BatchConfigJobService(db)
         result = await service.get_job_list(page, page_size, job_type, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -402,7 +390,6 @@ async def get_job(job_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @batchConfigJobController.post("")
-@Log(title="批量配置任务", business_type=BusinessType.INSERT)
 async def add_job(job: BatchConfigJobCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BatchConfigJobService(db)
@@ -416,7 +403,6 @@ async def add_job(job: BatchConfigJobCreate, db: AsyncSession = Depends(get_db))
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @batchConfigJobController.delete("/{job_id}")
-@Log(title="批量配置任务", business_type=BusinessType.DELETE)
 async def delete_job(job_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = BatchConfigJobService(db)
@@ -439,7 +425,7 @@ async def get_document_list(
     try:
         service = DocumentEnhancedService(db)
         result = await service.get_document_list(page, page_size, category, keyword, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -455,7 +441,6 @@ async def get_document(doc_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @documentEnhancedController.post("")
-@Log(title="网络文档", business_type=BusinessType.INSERT)
 async def add_document(doc: DocumentCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DocumentEnhancedService(db)
@@ -465,7 +450,6 @@ async def add_document(doc: DocumentCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @documentEnhancedController.put("/{doc_id}")
-@Log(title="网络文档", business_type=BusinessType.UPDATE)
 async def update_document(doc_id: int, doc: DocumentCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DocumentEnhancedService(db)
@@ -477,7 +461,6 @@ async def update_document(doc_id: int, doc: DocumentCreate, db: AsyncSession = D
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @documentEnhancedController.delete("/{doc_id}")
-@Log(title="网络文档", business_type=BusinessType.DELETE)
 async def delete_document(doc_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = DocumentEnhancedService(db)

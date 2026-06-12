@@ -111,7 +111,7 @@ async def get_sla_list(
     try:
         service = SlaService(db)
         result = await service.get_sla_list(page, page_size, sla_type, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -134,7 +134,6 @@ async def get_sla_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @slaController.post("")
-@Log(title="SLA管理", business_type=BusinessType.INSERT)
 async def add_sla(sla: SlaCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SlaService(db)
@@ -146,7 +145,6 @@ async def add_sla(sla: SlaCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @slaController.put("/{sla_id}")
-@Log(title="SLA管理", business_type=BusinessType.UPDATE)
 async def update_sla(sla_id: int, sla: SlaCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SlaService(db)
@@ -158,7 +156,6 @@ async def update_sla(sla_id: int, sla: SlaCreate, db: AsyncSession = Depends(get
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @slaController.delete("/{sla_id}")
-@Log(title="SLA管理", business_type=BusinessType.DELETE)
 async def delete_sla(sla_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = SlaService(db)
@@ -181,7 +178,7 @@ async def get_policy_list(
     try:
         service = QosService(db)
         result = await service.get_policy_list(page, page_size, policy_type, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -195,7 +192,6 @@ async def get_all_policies(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @qosController.post("/policy")
-@Log(title="QoS管理", business_type=BusinessType.INSERT)
 async def add_policy(policy: QosPolicyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = QosService(db)
@@ -211,7 +207,6 @@ async def add_policy(policy: QosPolicyCreate, db: AsyncSession = Depends(get_db)
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @qosController.put("/policy/{policy_id}")
-@Log(title="QoS管理", business_type=BusinessType.UPDATE)
 async def update_policy(policy_id: int, policy: QosPolicyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = QosService(db)
@@ -228,7 +223,6 @@ async def update_policy(policy_id: int, policy: QosPolicyCreate, db: AsyncSessio
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @qosController.delete("/policy/{policy_id}")
-@Log(title="QoS管理", business_type=BusinessType.DELETE)
 async def delete_policy(policy_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = QosService(db)
@@ -251,7 +245,7 @@ async def get_nat_rule_list(
     try:
         service = NatService(db)
         result = await service.get_rule_list(page, page_size, nat_type, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -265,7 +259,6 @@ async def get_all_nat_rules(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @natController.post("/rule")
-@Log(title="NAT管理", business_type=BusinessType.INSERT)
 async def add_nat_rule(rule: NatRuleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = NatService(db)
@@ -277,7 +270,6 @@ async def add_nat_rule(rule: NatRuleCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @natController.put("/rule/{rule_id}")
-@Log(title="NAT管理", business_type=BusinessType.UPDATE)
 async def update_nat_rule(rule_id: int, rule: NatRuleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = NatService(db)
@@ -289,7 +281,6 @@ async def update_nat_rule(rule_id: int, rule: NatRuleCreate, db: AsyncSession = 
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @natController.delete("/rule/{rule_id}")
-@Log(title="NAT管理", business_type=BusinessType.DELETE)
 async def delete_nat_rule(rule_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = NatService(db)
@@ -312,7 +303,7 @@ async def get_vpn_tunnel_list(
     try:
         service = VpnService(db)
         result = await service.get_tunnel_list(page, page_size, vpn_type, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -335,7 +326,6 @@ async def get_vpn_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @vpnController.post("/tunnel")
-@Log(title="VPN管理", business_type=BusinessType.INSERT)
 async def add_vpn_tunnel(tunnel: VpnTunnelCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = VpnService(db)
@@ -347,7 +337,6 @@ async def add_vpn_tunnel(tunnel: VpnTunnelCreate, db: AsyncSession = Depends(get
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @vpnController.put("/tunnel/{tunnel_id}")
-@Log(title="VPN管理", business_type=BusinessType.UPDATE)
 async def update_vpn_tunnel(tunnel_id: int, tunnel: VpnTunnelCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = VpnService(db)
@@ -359,7 +348,6 @@ async def update_vpn_tunnel(tunnel_id: int, tunnel: VpnTunnelCreate, db: AsyncSe
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @vpnController.delete("/tunnel/{tunnel_id}")
-@Log(title="VPN管理", business_type=BusinessType.DELETE)
 async def delete_vpn_tunnel(tunnel_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = VpnService(db)
@@ -381,7 +369,7 @@ async def get_lb_service_list(
     try:
         service = LoadBalanceService(db)
         result = await service.get_service_list(page, page_size, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -415,7 +403,6 @@ async def get_lb_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @loadBalanceController.post("/service")
-@Log(title="负载均衡", business_type=BusinessType.INSERT)
 async def add_lb_service(lb_service: LbVirtualServiceCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = LoadBalanceService(db)
@@ -429,7 +416,6 @@ async def add_lb_service(lb_service: LbVirtualServiceCreate, db: AsyncSession = 
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @loadBalanceController.put("/service/{service_id}")
-@Log(title="负载均衡", business_type=BusinessType.UPDATE)
 async def update_lb_service(service_id: int, lb_service: LbVirtualServiceCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = LoadBalanceService(db)
@@ -444,7 +430,6 @@ async def update_lb_service(service_id: int, lb_service: LbVirtualServiceCreate,
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @loadBalanceController.delete("/service/{service_id}")
-@Log(title="负载均衡", business_type=BusinessType.DELETE)
 async def delete_lb_service(service_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service_service = LoadBalanceService(db)
@@ -454,7 +439,6 @@ async def delete_lb_service(service_id: int, db: AsyncSession = Depends(get_db))
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @loadBalanceController.post("/service/{service_id}/server")
-@Log(title="负载均衡", business_type=BusinessType.INSERT)
 async def add_lb_server(service_id: int, server: LbRealServerCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = LoadBalanceService(db)
@@ -475,7 +459,6 @@ async def get_lb_servers(service_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @loadBalanceController.put("/server/{server_id}")
-@Log(title="负载均衡", business_type=BusinessType.UPDATE)
 async def update_lb_server(server_id: int, server: LbRealServerCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = LoadBalanceService(db)
@@ -487,7 +470,6 @@ async def update_lb_server(server_id: int, server: LbRealServerCreate, db: Async
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @loadBalanceController.delete("/server/{server_id}")
-@Log(title="负载均衡", business_type=BusinessType.DELETE)
 async def delete_lb_server(server_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = LoadBalanceService(db)

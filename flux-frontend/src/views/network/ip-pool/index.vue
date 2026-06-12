@@ -32,12 +32,24 @@
     <!-- 数据表格 -->
     <el-table v-loading="loading" :data="poolList" border>
       <el-table-column label="地址池名称" prop="name" min-width="120" show-overflow-tooltip />
-      <el-table-column label="网络地址" prop="network_address" width="140" />
-      <el-table-column label="子网掩码" prop="subnet_mask" width="140" />
-      <el-table-column label="网关" prop="gateway" width="140" />
-      <el-table-column label="VLAN" prop="vlan_id" width="80" />
-      <el-table-column label="描述" prop="description" min-width="150" show-overflow-tooltip />
-      <el-table-column label="创建时间" prop="create_time" width="160" />
+      <el-table-column label="网络地址" width="140">
+        <template #default="{ row }">{{ row.networkAddress || row.network_address || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="子网掩码" width="140">
+        <template #default="{ row }">{{ row.subnetMask || row.subnet_mask || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="网关" width="140">
+        <template #default="{ row }">{{ row.gateway || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="VLAN" width="80">
+        <template #default="{ row }">{{ row.vlanId || row.vlan_id || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="描述" min-width="150" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.description || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="创建时间" width="160">
+        <template #default="{ row }">{{ row.createTime || row.create_time || '-' }}</template>
+      </el-table-column>
       <el-table-column label="操作" width="150" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link @click="handleEdit(row)">

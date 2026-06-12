@@ -2,18 +2,32 @@
   <div>
     <!-- 数据表格 -->
     <el-table v-loading="loading" :data="applyList" border>
-      <el-table-column label="申请编号" prop="apply_no" width="180" />
-      <el-table-column label="申请人" prop="apply_user_name" width="100" />
+      <el-table-column label="申请编号" width="180">
+        <template #default="{ row }">{{ row.applyNo || row.apply_no || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="申请人" width="100">
+        <template #default="{ row }">{{ row.applyUserName || row.apply_user_name || '-' }}</template>
+      </el-table-column>
       <el-table-column label="申请类型" width="120">
         <template #default="{ row }">
-          <el-tag>{{ getTypeLabel(row.apply_type) }}</el-tag>
+          <el-tag>{{ getTypeLabel(row.applyType || row.apply_type) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="IP地址" prop="ip_address" width="140" />
-      <el-table-column label="MAC地址" prop="mac_address" width="150" />
-      <el-table-column label="设备名称" prop="device_name" min-width="120" show-overflow-tooltip />
-      <el-table-column label="申请原因" prop="apply_reason" min-width="150" show-overflow-tooltip />
-      <el-table-column label="申请时间" prop="apply_time" width="160" />
+      <el-table-column label="IP地址" width="140">
+        <template #default="{ row }">{{ row.ipAddress || row.ip_address || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="MAC地址" width="150">
+        <template #default="{ row }">{{ row.macAddress || row.mac_address || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="设备名称" min-width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.deviceName || row.device_name || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="申请原因" min-width="150" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.applyReason || row.apply_reason || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="申请时间" width="160">
+        <template #default="{ row }">{{ row.applyTime || row.apply_time || '-' }}</template>
+      </el-table-column>
       <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
           <el-button type="success" link @click="handleApprove(row)">

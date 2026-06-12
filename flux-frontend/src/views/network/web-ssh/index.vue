@@ -30,11 +30,14 @@
     <!-- 快捷命令 -->
     <el-card v-if="connected" class="mb8">
       <template #header>
-        <span>快捷命令</span>
+        <div class="terminal-header">
+          <span>快捷命令</span>
+          <el-tag v-if="currentPluginName" type="success" size="small">{{ currentPluginName }}</el-tag>
+        </div>
       </template>
       <div class="quick-commands">
-        <el-button v-for="cmd in quickCommands" :key="cmd.key" size="small" @click="sendQuickCommand(cmd)">
-          {{ cmd.name }}
+        <el-button v-for="cmd in quickCommands" :key="cmd.command_key" size="small" @click="sendQuickCommand(cmd)" :type="cmd.command_type === 'config' ? 'warning' : ''">
+          {{ cmd.command_name }}
         </el-button>
       </div>
     </el-card>
@@ -92,6 +95,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getDeviceList } from '@/api/network/device'
+import { getDevicePlugin, getPluginCommands } from '@/api/network/plugin'
 
 const devices = ref([])
 const selectedDevice = ref(null)
@@ -108,6 +112,7 @@ const connectTime = ref('')
 const commandCount = ref(0)
 const commandHistory = ref([])
 const historyIndex = ref(-1)
+const currentPluginName = ref('')
 
 const currentDevice = computed(() => {
   return devices.value.find(d => d.id === selectedDevice.value)
@@ -122,17 +127,35 @@ const outputHtml = computed(() => {
     .replace(/\r/g, '')
 })
 
-const quickCommands = [
-  { key: 'show_version', name: '查看版本', command: 'display version' },
-  { key: 'show_interface', name: '接口状态', command: 'display interface brief' },
-  { key: 'show_mac', name: 'MAC表', command: 'display mac-address' },
-  { key: 'show_arp', name: 'ARP表', command: 'display arp' },
-  { key: 'show_vlan', name: 'VLAN', command: 'display vlan' },
-  { key: 'show_running', name: '运行配置', command: 'display current-configuration' },
-  { key: 'show_cpu', name: 'CPU', command: 'display cpu-usage' },
-  { key: 'show_memory', name: '内存', command: 'display memory' },
-  { key: 'show_route', name: '路由表', command: 'display ip routing-table' },
-]
+const quickCommands = ref([
+  { command_key: 'show_version', command_name: '查看版本', command_text: 'display version' },
+  { command_key: 'show_interface', command_name: '接口状态', command_text: 'display interface brief' },
+  { command_key: 'show_mac', command_name: 'MAC表', command_text: 'display mac-address' },
+  { command_key: 'show_arp', command_name: 'ARP表', command_text: 'display arp' },
+  { command_key: 'show_vlan', command_name: 'VLAN', command_text: 'display vlan' },
+  { command_key: 'show_running', command_name: '运行配置', command_text: 'display current-configuration' },
+  { command_key: 'show_cpu', command_name: 'CPU', command_text: 'display cpu-usage' },
+  { command_key: 'show_memory', command_name: '内存', command_text: 'display memory' },
+  { command_key: 'show_route', command_name: '路由表', command_text: 'display ip routing-table' },
+])
+
+const loadPluginCommands = async (deviceId) => {
+  try {
+    const pluginRes = await getDevicePlugin(deviceId)
+    if (pluginRes.code === 200 && pluginRes.data?.plugin) {
+      currentPluginName.value = pluginRes.data.plugin.name
+      const cmdRes = await getPluginCommands(pluginRes.data.plugin.id)
+      if (cmdRes.code === 200 && cmdRes.data?.length > 0) {
+        quickCommands.value = cmdRes.data.filter(c => c.command_type === 'query')
+      }
+    } else {
+      currentPluginName.value = ''
+    }
+  } catch (e) {
+    // 使用默认命令
+    currentPluginName.value = ''
+  }
+}
 
 const getDevices = async () => {
   try {
@@ -150,6 +173,9 @@ const connectSSH = async () => {
 
   connecting.value = true
   try {
+    // 加载插件命令
+    await loadPluginCommands(selectedDevice.value)
+
     // 创建SSH会话
     const res = await fetch('/api/network/web-ssh/connect', {
       method: 'POST',
@@ -168,6 +194,9 @@ const connectSSH = async () => {
 
       connected.value = true
       appendOutput(`已连接到 ${currentDevice.value.name} (${currentDevice.value.ip_address})\n`)
+      if (currentPluginName.value) {
+        appendOutput(`插件: ${currentPluginName.value}\n`)
+      }
       appendOutput('='.repeat(50) + '\n')
     } else {
       ElMessage.error(data.msg || '连接失败')
@@ -224,7 +253,7 @@ const sendCommand = () => {
 }
 
 const sendQuickCommand = (cmd) => {
-  commandInput.value = cmd.command
+  commandInput.value = cmd.command_text
   sendCommand()
 }
 

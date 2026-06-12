@@ -63,20 +63,224 @@ class PluginService:
         self.db.add(plugin)
         await self.db.flush()
         await self.db.commit()
+        await self.db.refresh(plugin)
         return self._plugin_to_dict(plugin)
 
     async def update_plugin(self, plugin_id: int, plugin_data: dict) -> Optional[Dict]:
         """更新插件"""
-        await self.db.execute(
+        result = await self.db.execute(
             select(DevicePlugin).where(DevicePlugin.id == plugin_id)
         )
+        plugin = result.scalars().first()
+        if not plugin:
+            return None
+
         for key, value in plugin_data.items():
-            await self.db.execute(
-                DevicePlugin.__table__.update().where(DevicePlugin.id == plugin_id).values(**{key: value})
-            )
+            if hasattr(plugin, key):
+                setattr(plugin, key, value)
+
         await self.db.flush()
         await self.db.commit()
-        return await self.get_plugin_by_id(plugin_id)
+        return self._plugin_to_dict(plugin)
+
+    async def delete_plugin(self, plugin_id: int) -> bool:
+        """删除插件"""
+        # 先删除关联的命令模板
+        await self.db.execute(
+            select(CommandTemplate).where(CommandTemplate.plugin_id == plugin_id)
+        )
+        from sqlalchemy import delete as sql_delete
+        await self.db.execute(
+            sql_delete(CommandTemplate).where(CommandTemplate.plugin_id == plugin_id)
+        )
+        # 删除设备绑定
+        await self.db.execute(
+            sql_delete(DevicePluginBind).where(DevicePluginBind.plugin_id == plugin_id)
+        )
+        # 删除插件
+        await self.db.execute(
+            sql_delete(DevicePlugin).where(DevicePlugin.id == plugin_id)
+        )
+        await self.db.commit()
+        return True
+
+    async def add_command(self, plugin_id: int, command_data: dict) -> Dict:
+        """添加命令模板"""
+        command_data['plugin_id'] = plugin_id
+        command = CommandTemplate(**command_data)
+        self.db.add(command)
+        await self.db.flush()
+        await self.db.commit()
+        await self.db.refresh(command)
+        return self._command_to_dict(command)
+
+    async def update_command(self, command_id: int, command_data: dict) -> Optional[Dict]:
+        """更新命令模板"""
+        result = await self.db.execute(
+            select(CommandTemplate).where(CommandTemplate.id == command_id)
+        )
+        command = result.scalars().first()
+        if not command:
+            return None
+
+        for key, value in command_data.items():
+            if hasattr(command, key):
+                setattr(command, key, value)
+
+        await self.db.flush()
+        await self.db.commit()
+        return self._command_to_dict(command)
+
+    async def delete_command(self, command_id: int) -> bool:
+        """删除命令模板"""
+        from sqlalchemy import delete as sql_delete
+        await self.db.execute(
+            sql_delete(CommandTemplate).where(CommandTemplate.id == command_id)
+        )
+        await self.db.commit()
+        return True
+
+    async def get_all_commands_flat(self) -> List[Dict]:
+        """获取所有命令（扁平列表）"""
+        result = await self.db.execute(
+            select(CommandTemplate, DevicePlugin)
+            .join(DevicePlugin, CommandTemplate.plugin_id == DevicePlugin.id)
+            .where(CommandTemplate.is_active == True)
+            .order_by(DevicePlugin.name, CommandTemplate.sort_order)
+        )
+        rows = result.all()
+        commands = []
+        for cmd, plugin in rows:
+            d = self._command_to_dict(cmd)
+            d['plugin_name'] = plugin.name
+            d['plugin_code'] = plugin.code
+            d['vendor'] = plugin.vendor
+            commands.append(d)
+        return commands
+
+    async def seed_default_plugins(self) -> Dict:
+        """初始化默认插件数据"""
+        from sqlalchemy import select as sql_select
+
+        # 检查是否已有数据
+        existing = await self.db.execute(select(func.count(DevicePlugin.id)))
+        if existing.scalar() > 0:
+            return {'message': '插件数据已存在，跳过初始化'}
+
+        plugins_data = [
+            {
+                'name': '华为交换机', 'code': 'huawei_switch', 'vendor': '华为',
+                'device_type': 'switch', 'model_pattern': 'S[0-9]+.*',
+                'description': '华为S系列交换机插件',
+                'commands': [
+                    {'command_key': 'show_version', 'command_name': '查看版本', 'command_text': 'display version', 'command_type': 'query', 'sort_order': 1},
+                    {'command_key': 'show_interface', 'command_name': '接口状态', 'command_text': 'display interface brief', 'command_type': 'query', 'sort_order': 2},
+                    {'command_key': 'show_mac', 'command_name': 'MAC表', 'command_text': 'display mac-address', 'command_type': 'query', 'sort_order': 3},
+                    {'command_key': 'show_arp', 'command_name': 'ARP表', 'command_text': 'display arp', 'command_type': 'query', 'sort_order': 4},
+                    {'command_key': 'show_vlan', 'command_name': 'VLAN信息', 'command_text': 'display vlan', 'command_type': 'query', 'sort_order': 5},
+                    {'command_key': 'show_running', 'command_name': '运行配置', 'command_text': 'display current-configuration', 'command_type': 'query', 'timeout': 60, 'sort_order': 6},
+                    {'command_key': 'show_cpu', 'command_name': 'CPU使用率', 'command_text': 'display cpu-usage', 'command_type': 'query', 'sort_order': 7},
+                    {'command_key': 'show_memory', 'command_name': '内存使用率', 'command_text': 'display memory', 'command_type': 'query', 'sort_order': 8},
+                    {'command_key': 'show_route', 'command_name': '路由表', 'command_text': 'display ip routing-table', 'command_type': 'query', 'sort_order': 9},
+                    {'command_key': 'show_port_traffic', 'command_name': '端口流量', 'command_text': 'display interface {{interface}}', 'command_type': 'query', 'sort_order': 10},
+                    {'command_key': 'backup_config', 'command_name': '备份配置', 'command_text': 'display current-configuration', 'command_type': 'query', 'timeout': 60, 'sort_order': 11},
+                    {'command_key': 'add_arp', 'command_name': '添加ARP绑定', 'command_text': 'arp static {{ip}} {{mac}}', 'command_type': 'config', 'sort_order': 12},
+                    {'command_key': 'save_config', 'command_name': '保存配置', 'command_text': 'save', 'command_type': 'config', 'timeout': 30, 'sort_order': 13},
+                ]
+            },
+            {
+                'name': 'H3C交换机', 'code': 'h3c_switch', 'vendor': 'H3C',
+                'device_type': 'switch', 'model_pattern': 'S[0-9]+.*',
+                'description': 'H3C系列交换机插件',
+                'commands': [
+                    {'command_key': 'show_version', 'command_name': '查看版本', 'command_text': 'display version', 'command_type': 'query', 'sort_order': 1},
+                    {'command_key': 'show_interface', 'command_name': '接口状态', 'command_text': 'display interface brief', 'command_type': 'query', 'sort_order': 2},
+                    {'command_key': 'show_mac', 'command_name': 'MAC表', 'command_text': 'display mac-address', 'command_type': 'query', 'sort_order': 3},
+                    {'command_key': 'show_arp', 'command_name': 'ARP表', 'command_text': 'display arp', 'command_type': 'query', 'sort_order': 4},
+                    {'command_key': 'show_vlan', 'command_name': 'VLAN信息', 'command_text': 'display vlan', 'command_type': 'query', 'sort_order': 5},
+                    {'command_key': 'show_running', 'command_name': '运行配置', 'command_text': 'display current-configuration', 'command_type': 'query', 'timeout': 60, 'sort_order': 6},
+                    {'command_key': 'show_cpu', 'command_name': 'CPU使用率', 'command_text': 'display cpu-usage', 'command_type': 'query', 'sort_order': 7},
+                    {'command_key': 'show_memory', 'command_name': '内存使用率', 'command_text': 'display memory', 'command_type': 'query', 'sort_order': 8},
+                    {'command_key': 'show_route', 'command_name': '路由表', 'command_text': 'display ip routing-table', 'command_type': 'query', 'sort_order': 9},
+                    {'command_key': 'show_port_traffic', 'command_name': '端口流量', 'command_text': 'display interface {{interface}}', 'command_type': 'query', 'sort_order': 10},
+                    {'command_key': 'backup_config', 'command_name': '备份配置', 'command_text': 'display current-configuration', 'command_type': 'query', 'timeout': 60, 'sort_order': 11},
+                    {'command_key': 'add_arp', 'command_name': '添加ARP绑定', 'command_text': 'arp static {{ip}} {{mac}}', 'command_type': 'config', 'sort_order': 12},
+                    {'command_key': 'save_config', 'command_name': '保存配置', 'command_text': 'save force', 'command_type': 'config', 'timeout': 30, 'sort_order': 13},
+                ]
+            },
+            {
+                'name': 'Cisco交换机', 'code': 'cisco_switch', 'vendor': 'Cisco',
+                'device_type': 'switch', 'model_pattern': 'C[0-9]+.*',
+                'description': 'Cisco Catalyst系列交换机插件',
+                'commands': [
+                    {'command_key': 'show_version', 'command_name': '查看版本', 'command_text': 'show version', 'command_type': 'query', 'sort_order': 1},
+                    {'command_key': 'show_interface', 'command_name': '接口状态', 'command_text': 'show ip interface brief', 'command_type': 'query', 'sort_order': 2},
+                    {'command_key': 'show_mac', 'command_name': 'MAC表', 'command_text': 'show mac address-table', 'command_type': 'query', 'sort_order': 3},
+                    {'command_key': 'show_arp', 'command_name': 'ARP表', 'command_text': 'show arp', 'command_type': 'query', 'sort_order': 4},
+                    {'command_key': 'show_vlan', 'command_name': 'VLAN信息', 'command_text': 'show vlan brief', 'command_type': 'query', 'sort_order': 5},
+                    {'command_key': 'show_running', 'command_name': '运行配置', 'command_text': 'show running-config', 'command_type': 'query', 'timeout': 60, 'sort_order': 6},
+                    {'command_key': 'show_cpu', 'command_name': 'CPU使用率', 'command_text': 'show processes cpu', 'command_type': 'query', 'sort_order': 7},
+                    {'command_key': 'show_memory', 'command_name': '内存使用率', 'command_text': 'show memory statistics', 'command_type': 'query', 'sort_order': 8},
+                    {'command_key': 'show_route', 'command_name': '路由表', 'command_text': 'show ip route', 'command_type': 'query', 'sort_order': 9},
+                    {'command_key': 'show_port_traffic', 'command_name': '端口流量', 'command_text': 'show interface {{interface}}', 'command_type': 'query', 'sort_order': 10},
+                    {'command_key': 'backup_config', 'command_name': '备份配置', 'command_text': 'show running-config', 'command_type': 'query', 'timeout': 60, 'sort_order': 11},
+                    {'command_key': 'add_arp', 'command_name': '添加ARP绑定', 'command_text': 'arp {{ip}} {{mac}} arpa', 'command_type': 'config', 'sort_order': 12},
+                    {'command_key': 'save_config', 'command_name': '保存配置', 'command_text': 'write memory', 'command_type': 'config', 'timeout': 30, 'sort_order': 13},
+                ]
+            },
+            {
+                'name': '锐捷交换机', 'code': 'ruijie_switch', 'vendor': '锐捷',
+                'device_type': 'switch', 'model_pattern': 'RG-S[0-9]+.*',
+                'description': '锐捷系列交换机插件',
+                'commands': [
+                    {'command_key': 'show_version', 'command_name': '查看版本', 'command_text': 'show version', 'command_type': 'query', 'sort_order': 1},
+                    {'command_key': 'show_interface', 'command_name': '接口状态', 'command_text': 'show interface status', 'command_type': 'query', 'sort_order': 2},
+                    {'command_key': 'show_mac', 'command_name': 'MAC表', 'command_text': 'show mac-address-table', 'command_type': 'query', 'sort_order': 3},
+                    {'command_key': 'show_arp', 'command_name': 'ARP表', 'command_text': 'show arp', 'command_type': 'query', 'sort_order': 4},
+                    {'command_key': 'show_vlan', 'command_name': 'VLAN信息', 'command_text': 'show vlan', 'command_type': 'query', 'sort_order': 5},
+                    {'command_key': 'show_running', 'command_name': '运行配置', 'command_text': 'show running-config', 'command_type': 'query', 'timeout': 60, 'sort_order': 6},
+                    {'command_key': 'backup_config', 'command_name': '备份配置', 'command_text': 'show running-config', 'command_type': 'query', 'timeout': 60, 'sort_order': 7},
+                    {'command_key': 'add_arp', 'command_name': '添加ARP绑定', 'command_text': 'arp {{ip}} {{mac}} arpa', 'command_type': 'config', 'sort_order': 8},
+                    {'command_key': 'save_config', 'command_name': '保存配置', 'command_text': 'write', 'command_type': 'config', 'timeout': 30, 'sort_order': 9},
+                ]
+            },
+        ]
+
+        created_count = 0
+        for pdata in plugins_data:
+            commands_data = pdata.pop('commands')
+            plugin = DevicePlugin(**pdata)
+            self.db.add(plugin)
+            await self.db.flush()
+
+            for cdata in commands_data:
+                cdata['plugin_id'] = plugin.id
+                command = CommandTemplate(**cdata)
+                self.db.add(command)
+                created_count += 1
+
+        # 创建默认命令映射
+        mappings_data = [
+            {'unified_key': 'show_version', 'unified_name': '查看设备版本', 'description': '获取设备型号、版本、运行时间等信息'},
+            {'unified_key': 'show_mac', 'unified_name': '查看MAC地址表', 'description': '获取设备MAC地址表'},
+            {'unified_key': 'show_arp', 'unified_name': '查看ARP表', 'description': '获取设备ARP表'},
+            {'unified_key': 'show_interface', 'unified_name': '查看接口信息', 'description': '获取所有接口状态信息'},
+            {'unified_key': 'show_vlan', 'unified_name': '查看VLAN信息', 'description': '获取VLAN配置信息'},
+            {'unified_key': 'show_running', 'unified_name': '查看运行配置', 'description': '获取设备当前运行配置'},
+            {'unified_key': 'show_cpu', 'unified_name': '查看CPU使用率', 'description': '获取设备CPU使用情况'},
+            {'unified_key': 'show_memory', 'unified_name': '查看内存使用率', 'description': '获取设备内存使用情况'},
+            {'unified_key': 'backup_config', 'unified_name': '备份配置', 'description': '备份设备运行配置'},
+            {'unified_key': 'show_port_traffic', 'unified_name': '查看端口流量', 'description': '获取指定端口的流量统计'},
+            {'unified_key': 'show_route', 'unified_name': '查看路由表', 'description': '获取IP路由表'},
+            {'unified_key': 'add_arp', 'unified_name': '添加ARP绑定', 'description': '添加IP-MAC静态ARP绑定'},
+            {'unified_key': 'save_config', 'unified_name': '保存配置', 'description': '保存设备当前配置'},
+        ]
+        for mdata in mappings_data:
+            mapping = CommandMapping(**mdata)
+            self.db.add(mapping)
+
+        await self.db.commit()
+        return {'message': f'初始化完成: {len(plugins_data)} 个插件, {created_count} 条命令, {len(mappings_data)} 个映射'}
 
     async def get_commands_by_plugin(self, plugin_id: int) -> List[Dict]:
         """获取插件的命令列表"""
@@ -239,7 +443,99 @@ class ConfigBackupService:
         self.db.add(backup)
         await self.db.flush()
         await self.db.commit()
+        await self.db.refresh(backup)
         return self._backup_to_dict(backup)
+
+    async def execute_backup(self, device_id: int, device_info: dict, plugin_service: 'PluginService') -> Dict:
+        """通过SSH执行配置备份"""
+        import asyncio
+        from utils.ssh_util import SSHUtil
+        from utils.thread_util import ThreadUtil
+
+        backup_data = {
+            'device_id': device_id,
+            'device_name': device_info.get('name', ''),
+            'backup_type': 'auto',
+            'status': 'running'
+        }
+
+        try:
+            # 获取备份命令（通过插件系统）
+            cmd_info = await plugin_service.execute_command(device_id, 'backup_config')
+            command_text = cmd_info.get('command_text', 'display current-configuration')
+
+            # 执行SSH命令获取配置
+            def _ssh_backup():
+                import paramiko
+                client = paramiko.SSHClient()
+                client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+                try:
+                    client.connect(
+                        hostname=device_info.get('ip_address'),
+                        port=22,
+                        username=device_info.get('username', ''),
+                        password=device_info.get('password', ''),
+                        timeout=30
+                    )
+                    # 进入系统视图并执行命令
+                    stdin, stdout, stderr = client.exec_command(
+                        f'system-view\n{command_text}\n',
+                        timeout=60
+                    )
+                    output = stdout.read().decode('utf-8', errors='ignore')
+                    return output
+                finally:
+                    client.close()
+
+            config_content = await ThreadUtil.run_in_thread_pool(_ssh_backup)
+
+            if config_content and len(config_content.strip()) > 10:
+                backup_data['config_content'] = config_content
+                backup_data['config_hash'] = hashlib.md5(config_content.encode()).hexdigest()
+                backup_data['file_size'] = len(config_content)
+                backup_data['status'] = 'success'
+            else:
+                backup_data['status'] = 'failed'
+                backup_data['error_msg'] = '获取配置内容为空'
+
+        except Exception as e:
+            backup_data['status'] = 'failed'
+            backup_data['error_msg'] = str(e)
+
+        backup = ConfigBackup(**backup_data)
+        self.db.add(backup)
+        await self.db.flush()
+        await self.db.commit()
+        return self._backup_to_dict(backup)
+
+    async def batch_backup(self, device_ids: List[int], device_list: List[dict],
+                           plugin_service: 'PluginService') -> Dict:
+        """批量备份配置"""
+        import asyncio
+        from utils.thread_util import ThreadUtil
+
+        results = []
+        for device_info in device_list:
+            try:
+                result = await self.execute_backup(
+                    device_info['id'], device_info, plugin_service
+                )
+                results.append(result)
+            except Exception as e:
+                results.append({
+                    'device_id': device_info['id'],
+                    'device_name': device_info.get('name', ''),
+                    'status': 'failed',
+                    'error_msg': str(e)
+                })
+
+        success_count = sum(1 for r in results if r.get('status') == 'success')
+        return {
+            'total': len(device_ids),
+            'success': success_count,
+            'failed': len(device_ids) - success_count,
+            'results': results
+        }
 
     async def get_latest_backup(self, device_id: int) -> Optional[Dict]:
         """获取设备最新备份"""
@@ -310,6 +606,7 @@ class InspectionService:
         self.db.add(task)
         await self.db.flush()
         await self.db.commit()
+        await self.db.refresh(task)
         return self._task_to_dict(task)
 
     async def update_task(self, task_id: int, task_data: dict) -> Optional[Dict]:
@@ -333,6 +630,7 @@ class InspectionService:
         self.db.add(record)
         await self.db.flush()
         await self.db.commit()
+        await self.db.refresh(record)
         return self._record_to_dict(record)
 
     async def get_record_list(self, page: int = 1, page_size: int = 10,
@@ -345,6 +643,112 @@ class InspectionService:
             query = query.where(InspectionRecord.task_id == task_id)
         query = query.order_by(InspectionRecord.create_time.desc())
         return await PageUtil.paginate(self.db, query, page, page_size, True)
+
+    async def execute_inspection(self, task_id: int, device_info: dict,
+                                  plugin_service: 'PluginService') -> Dict:
+        """执行巡检任务"""
+        import paramiko
+        from utils.thread_util import ThreadUtil
+
+        # 获取任务信息
+        result = await self.db.execute(
+            select(InspectionTask).where(InspectionTask.id == task_id)
+        )
+        task = result.scalars().first()
+        if not task:
+            raise ValueError("巡检任务不存在")
+
+        command_keys = json.loads(task.command_keys) if task.command_keys else []
+        device_id = device_info.get('id')
+
+        # 更新任务执行时间
+        task.last_run_time = datetime.utcnow()
+        await self.db.flush()
+
+        results = []
+        for command_key in command_keys:
+            start_time = datetime.utcnow()
+            record_data = {
+                'task_id': task_id,
+                'device_id': device_id,
+                'device_name': device_info.get('name', ''),
+                'command_key': command_key,
+                'status': 'running'
+            }
+
+            try:
+                # 获取命令（通过插件系统）
+                cmd_info = await plugin_service.execute_command(device_id, command_key)
+                command_text = cmd_info.get('command_text', '')
+                record_data['command_text'] = command_text
+
+                # 执行SSH命令
+                def _ssh_execute():
+                    client = paramiko.SSHClient()
+                    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+                    try:
+                        client.connect(
+                            hostname=device_info.get('ip_address'),
+                            port=22,
+                            username=device_info.get('username', ''),
+                            password=device_info.get('password', ''),
+                            timeout=30
+                        )
+                        stdin, stdout, stderr = client.exec_command(
+                            command_text, timeout=cmd_info.get('timeout', 30)
+                        )
+                        output = stdout.read().decode('utf-8', errors='ignore')
+                        return output
+                    finally:
+                        client.close()
+
+                output = await ThreadUtil.run_in_thread_pool(_ssh_execute)
+                record_data['output'] = output
+                record_data['status'] = 'success'
+                record_data['duration'] = int((datetime.utcnow() - start_time).total_seconds() * 1000)
+
+            except Exception as e:
+                record_data['status'] = 'failed'
+                record_data['error_msg'] = str(e)
+                record_data['duration'] = int((datetime.utcnow() - start_time).total_seconds() * 1000)
+
+            # 保存巡检记录
+            record = InspectionRecord(**record_data)
+            self.db.add(record)
+            results.append(self._record_to_dict(record))
+
+        await self.db.commit()
+        return {
+            'task_id': task_id,
+            'device_id': device_id,
+            'device_name': device_info.get('name', ''),
+            'total_commands': len(command_keys),
+            'success_count': sum(1 for r in results if r['status'] == 'success'),
+            'failed_count': sum(1 for r in results if r['status'] == 'failed'),
+            'records': results
+        }
+
+    async def batch_execute_inspection(self, task_id: int, device_list: List[dict],
+                                        plugin_service: 'PluginService') -> Dict:
+        """批量执行巡检"""
+        all_results = []
+        for device_info in device_list:
+            try:
+                result = await self.execute_inspection(task_id, device_info, plugin_service)
+                all_results.append(result)
+            except Exception as e:
+                all_results.append({
+                    'device_id': device_info.get('id'),
+                    'device_name': device_info.get('name', ''),
+                    'status': 'failed',
+                    'error': str(e)
+                })
+
+        return {
+            'task_id': task_id,
+            'total_devices': len(device_list),
+            'results': all_results
+        }
 
     def _task_to_dict(self, task: InspectionTask) -> Dict:
         return {

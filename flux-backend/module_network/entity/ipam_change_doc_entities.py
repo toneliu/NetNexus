@@ -109,9 +109,9 @@ class NetDocument(Base):
     update_time = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment="更新时间")
 
 
-class NetDocumentVersion(Base):
-    """文档版本表"""
-    __tablename__ = "net_document_version"
+class NetIpamDocumentVersion(Base):
+    """IPAM文档版本表"""
+    __tablename__ = "net_ipam_document_version"
 
     id = Column(Integer, primary_key=True, index=True, comment="版本ID")
     document_id = Column(Integer, ForeignKey("net_document.id"), comment="文档ID")

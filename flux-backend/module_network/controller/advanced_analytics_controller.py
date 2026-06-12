@@ -83,7 +83,7 @@ async def get_script_list(
     try:
         service = AutomationScriptService(db)
         result = await service.get_script_list(page, page_size, script_type, is_public)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -108,7 +108,6 @@ async def get_script(script_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @automationScriptController.post("")
-@Log(title="自动化脚本", business_type=BusinessType.INSERT)
 async def add_script(script: ScriptCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AutomationScriptService(db)
@@ -122,7 +121,6 @@ async def add_script(script: ScriptCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @automationScriptController.put("/{script_id}")
-@Log(title="自动化脚本", business_type=BusinessType.UPDATE)
 async def update_script(script_id: int, script: ScriptCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AutomationScriptService(db)
@@ -137,7 +135,6 @@ async def update_script(script_id: int, script: ScriptCreate, db: AsyncSession =
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @automationScriptController.delete("/{script_id}")
-@Log(title="自动化脚本", business_type=BusinessType.DELETE)
 async def delete_script(script_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AutomationScriptService(db)
@@ -147,7 +144,6 @@ async def delete_script(script_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @automationScriptController.post("/execute")
-@Log(title="自动化脚本", business_type=BusinessType.INSERT)
 async def execute_script(execution: ScriptExecutionCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AutomationScriptService(db)
@@ -169,7 +165,7 @@ async def get_executions(
     try:
         service = AutomationScriptService(db)
         result = await service.get_execution_list(script_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -187,12 +183,11 @@ async def get_plan_list(
     try:
         service = CapacityPlanService(db)
         result = await service.get_plan_list(page, page_size, resource_type, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @capacityPlanController.post("")
-@Log(title="容量规划", business_type=BusinessType.INSERT)
 async def add_plan(plan: CapacityPlanCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = CapacityPlanService(db)
@@ -202,7 +197,6 @@ async def add_plan(plan: CapacityPlanCreate, db: AsyncSession = Depends(get_db))
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @capacityPlanController.put("/{plan_id}")
-@Log(title="容量规划", business_type=BusinessType.UPDATE)
 async def update_plan(plan_id: int, plan: CapacityPlanCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = CapacityPlanService(db)
@@ -239,7 +233,7 @@ async def get_scan_list(
     try:
         service = SecurityScanService(db)
         result = await service.get_scan_list(page, page_size, scan_type, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -255,7 +249,6 @@ async def get_scan(scan_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @securityScanController.post("")
-@Log(title="安全扫描", business_type=BusinessType.INSERT)
 async def add_scan(scan: SecurityScanCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SecurityScanService(db)
@@ -277,7 +270,7 @@ async def get_vulnerability_list(
     try:
         service = SecurityScanService(db)
         result = await service.get_vulnerability_list(page, page_size, device_id, severity, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -291,7 +284,6 @@ async def get_vulnerability_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @securityScanController.post("/vulnerability")
-@Log(title="安全扫描", business_type=BusinessType.INSERT)
 async def add_vulnerability(vuln: VulnerabilityCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SecurityScanService(db)
@@ -342,7 +334,7 @@ async def get_endpoint_list(
     try:
         service = ApiService(db)
         result = await service.get_endpoint_list(page, page_size, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -356,7 +348,6 @@ async def get_all_endpoints(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @apiManagementController.post("/endpoints")
-@Log(title="API管理", business_type=BusinessType.INSERT)
 async def add_endpoint(endpoint: ApiEndpointCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ApiService(db)
@@ -369,7 +360,6 @@ async def add_endpoint(endpoint: ApiEndpointCreate, db: AsyncSession = Depends(g
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @apiManagementController.put("/endpoints/{endpoint_id}")
-@Log(title="API管理", business_type=BusinessType.UPDATE)
 async def update_endpoint(endpoint_id: int, endpoint: ApiEndpointCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ApiService(db)
@@ -392,7 +382,7 @@ async def get_api_logs(
     try:
         service = ApiService(db)
         result = await service.get_log_list(page, page_size, api_id, hours)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 

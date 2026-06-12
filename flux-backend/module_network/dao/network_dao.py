@@ -61,6 +61,7 @@ class NetworkDeviceDao:
         await db.flush()
         if auto_commit:
             await db.commit()
+            await db.refresh(device)
         return device
 
     @classmethod

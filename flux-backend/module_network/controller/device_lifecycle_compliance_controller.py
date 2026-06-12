@@ -115,7 +115,7 @@ async def get_lifecycle_list(
     try:
         service = DeviceLifecycleService(db)
         result = await service.get_lifecycle_list(page, page_size, lifecycle_stage, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -140,7 +140,6 @@ async def get_lifecycle(lifecycle_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @deviceLifecycleController.post("")
-@Log(title="设备生命周期", business_type=BusinessType.INSERT)
 async def add_lifecycle(lifecycle: DeviceLifecycleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DeviceLifecycleService(db)
@@ -152,7 +151,6 @@ async def add_lifecycle(lifecycle: DeviceLifecycleCreate, db: AsyncSession = Dep
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @deviceLifecycleController.put("/{lifecycle_id}")
-@Log(title="设备生命周期", business_type=BusinessType.UPDATE)
 async def update_lifecycle(lifecycle_id: int, lifecycle: DeviceLifecycleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DeviceLifecycleService(db)
@@ -164,7 +162,6 @@ async def update_lifecycle(lifecycle_id: int, lifecycle: DeviceLifecycleCreate, 
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @deviceLifecycleController.delete("/{lifecycle_id}")
-@Log(title="设备生命周期", business_type=BusinessType.DELETE)
 async def delete_lifecycle(lifecycle_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = DeviceLifecycleService(db)
@@ -187,7 +184,7 @@ async def get_compliance_policies(
     try:
         service = ConfigComplianceService(db)
         result = await service.get_policy_list(page, page_size, vendor, config_section)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -210,7 +207,6 @@ async def get_compliance_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @configComplianceController.post("/policies")
-@Log(title="配置合规", business_type=BusinessType.INSERT)
 async def add_compliance_policy(policy: ConfigCompliancePolicyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigComplianceService(db)
@@ -222,7 +218,6 @@ async def add_compliance_policy(policy: ConfigCompliancePolicyCreate, db: AsyncS
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @configComplianceController.put("/policies/{policy_id}")
-@Log(title="配置合规", business_type=BusinessType.UPDATE)
 async def update_compliance_policy(policy_id: int, policy: ConfigCompliancePolicyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigComplianceService(db)
@@ -234,7 +229,6 @@ async def update_compliance_policy(policy_id: int, policy: ConfigCompliancePolic
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @configComplianceController.delete("/policies/{policy_id}")
-@Log(title="配置合规", business_type=BusinessType.DELETE)
 async def delete_compliance_policy(policy_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigComplianceService(db)
@@ -252,7 +246,7 @@ async def get_compliance_results(
     try:
         service = ConfigComplianceService(db)
         result = await service.get_result_list(page, page_size, device_id, check_result)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -270,7 +264,7 @@ async def get_monitor_configs(
     try:
         service = DeviceMonitorService(db)
         result = await service.get_config_list(page, page_size, device_id, monitor_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -293,7 +287,6 @@ async def get_monitor_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @deviceMonitorController.post("/configs")
-@Log(title="设备监控", business_type=BusinessType.INSERT)
 async def add_monitor_config(config: DeviceMonitorConfigCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DeviceMonitorService(db)
@@ -303,7 +296,6 @@ async def add_monitor_config(config: DeviceMonitorConfigCreate, db: AsyncSession
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @deviceMonitorController.put("/configs/{config_id}")
-@Log(title="设备监控", business_type=BusinessType.UPDATE)
 async def update_monitor_config(config_id: int, config: DeviceMonitorConfigCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DeviceMonitorService(db)
@@ -315,7 +307,6 @@ async def update_monitor_config(config_id: int, config: DeviceMonitorConfigCreat
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @deviceMonitorController.delete("/configs/{config_id}")
-@Log(title="设备监控", business_type=BusinessType.DELETE)
 async def delete_monitor_config(config_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = DeviceMonitorService(db)
@@ -350,7 +341,7 @@ async def get_recommendation_list(
     try:
         service = PerformanceRecommendationService(db)
         result = await service.get_recommendation_list(page, page_size, device_id, category, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -364,7 +355,6 @@ async def get_recommendation_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @performanceRecommendationController.post("")
-@Log(title="性能优化", business_type=BusinessType.INSERT)
 async def add_recommendation(recommendation: PerformanceRecommendationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = PerformanceRecommendationService(db)
@@ -374,7 +364,6 @@ async def add_recommendation(recommendation: PerformanceRecommendationCreate, db
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @performanceRecommendationController.put("/{recommendation_id}")
-@Log(title="性能优化", business_type=BusinessType.UPDATE)
 async def update_recommendation(recommendation_id: int, recommendation: PerformanceRecommendationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = PerformanceRecommendationService(db)
@@ -398,7 +387,7 @@ async def get_adapter_list(
     try:
         service = VendorAdapterService(db)
         result = await service.get_adapter_list(page, page_size, vendor)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -423,7 +412,6 @@ async def get_adapter_by_vendor(vendor: str, device_type: str, db: AsyncSession 
         return ResponseUtil.error(msg=str(e))
 
 @vendorAdapterController.post("")
-@Log(title="厂商适配器", business_type=BusinessType.INSERT)
 async def add_adapter(adapter: VendorAdapterCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = VendorAdapterService(db)
@@ -436,7 +424,6 @@ async def add_adapter(adapter: VendorAdapterCreate, db: AsyncSession = Depends(g
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @vendorAdapterController.put("/{adapter_id}")
-@Log(title="厂商适配器", business_type=BusinessType.UPDATE)
 async def update_adapter(adapter_id: int, adapter: VendorAdapterCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = VendorAdapterService(db)
@@ -451,7 +438,6 @@ async def update_adapter(adapter_id: int, adapter: VendorAdapterCreate, db: Asyn
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @vendorAdapterController.delete("/{adapter_id}")
-@Log(title="厂商适配器", business_type=BusinessType.DELETE)
 async def delete_adapter(adapter_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = VendorAdapterService(db)
@@ -473,7 +459,7 @@ async def get_window_list(
     try:
         service = ChangeWindowService(db)
         result = await service.get_window_list(page, page_size, window_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -487,7 +473,6 @@ async def get_all_windows(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @changeWindowController.post("")
-@Log(title="变更窗口", business_type=BusinessType.INSERT)
 async def add_window(window: ChangeWindowCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ChangeWindowService(db)
@@ -497,7 +482,6 @@ async def add_window(window: ChangeWindowCreate, db: AsyncSession = Depends(get_
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @changeWindowController.put("/{window_id}")
-@Log(title="变更窗口", business_type=BusinessType.UPDATE)
 async def update_window(window_id: int, window: ChangeWindowCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ChangeWindowService(db)
@@ -509,7 +493,6 @@ async def update_window(window_id: int, window: ChangeWindowCreate, db: AsyncSes
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @changeWindowController.delete("/{window_id}")
-@Log(title="变更窗口", business_type=BusinessType.DELETE)
 async def delete_window(window_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ChangeWindowService(db)
@@ -532,7 +515,7 @@ async def get_calendar_list(
     try:
         service = MaintenanceCalendarService(db)
         result = await service.get_calendar_list(page, page_size, status, start_date, end_date)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -546,7 +529,6 @@ async def get_all_events(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @maintenanceCalendarController.post("")
-@Log(title="维护日历", business_type=BusinessType.INSERT)
 async def add_event(event: MaintenanceEventCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = MaintenanceCalendarService(db)
@@ -562,7 +544,6 @@ async def add_event(event: MaintenanceEventCreate, db: AsyncSession = Depends(ge
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @maintenanceCalendarController.put("/{event_id}")
-@Log(title="维护日历", business_type=BusinessType.UPDATE)
 async def update_event(event_id: int, event: MaintenanceEventCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = MaintenanceCalendarService(db)
@@ -579,7 +560,6 @@ async def update_event(event_id: int, event: MaintenanceEventCreate, db: AsyncSe
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @maintenanceCalendarController.delete("/{event_id}")
-@Log(title="维护日历", business_type=BusinessType.DELETE)
 async def delete_event(event_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = MaintenanceCalendarService(db)

@@ -94,7 +94,7 @@ async def get_policies(
     try:
         service = PolicyComplianceService(db)
         result = await service.get_policy_list(page, page_size, policy_type, compliance_standard)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -117,7 +117,6 @@ async def get_compliance_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @policyComplianceController.post("/policies")
-@Log(title="策略合规", business_type=BusinessType.INSERT)
 async def add_policy(policy: PolicyComplianceCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = PolicyComplianceService(db)
@@ -129,7 +128,6 @@ async def add_policy(policy: PolicyComplianceCreate, db: AsyncSession = Depends(
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @policyComplianceController.put("/policies/{policy_id}")
-@Log(title="策略合规", business_type=BusinessType.UPDATE)
 async def update_policy(policy_id: int, policy: PolicyComplianceCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = PolicyComplianceService(db)
@@ -141,7 +139,6 @@ async def update_policy(policy_id: int, policy: PolicyComplianceCreate, db: Asyn
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @policyComplianceController.delete("/policies/{policy_id}")
-@Log(title="策略合规", business_type=BusinessType.DELETE)
 async def delete_policy(policy_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = PolicyComplianceService(db)
@@ -158,7 +155,7 @@ async def get_executions(
     try:
         service = PolicyComplianceService(db)
         result = await service.get_execution_list(page, page_size, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -170,7 +167,7 @@ async def get_execution_results(
     try:
         service = PolicyComplianceService(db)
         result = await service.get_result_list(execution_id, page, page_size, check_result)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -187,7 +184,7 @@ async def get_batch_config_list(
     try:
         service = BatchConfigService(db)
         result = await service.get_task_list(page, page_size, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -203,7 +200,6 @@ async def get_batch_config(task_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @batchConfigController.post("")
-@Log(title="批量配置", business_type=BusinessType.INSERT)
 async def add_batch_config(task: BatchConfigTaskCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BatchConfigService(db)
@@ -217,7 +213,6 @@ async def add_batch_config(task: BatchConfigTaskCreate, db: AsyncSession = Depen
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @batchConfigController.delete("/{task_id}")
-@Log(title="批量配置", business_type=BusinessType.DELETE)
 async def delete_batch_config(task_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = BatchConfigService(db)
@@ -239,7 +234,7 @@ async def get_benchmark_list(
     try:
         service = BenchmarkService(db)
         result = await service.get_benchmark_list(page, page_size, test_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -262,7 +257,6 @@ async def get_benchmark_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @benchmarkController.post("")
-@Log(title="基准测试", business_type=BusinessType.INSERT)
 async def add_benchmark(benchmark: BenchmarkCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BenchmarkService(db)
@@ -276,7 +270,6 @@ async def add_benchmark(benchmark: BenchmarkCreate, db: AsyncSession = Depends(g
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @benchmarkController.put("/{benchmark_id}")
-@Log(title="基准测试", business_type=BusinessType.UPDATE)
 async def update_benchmark(benchmark_id: int, benchmark: BenchmarkCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BenchmarkService(db)
@@ -291,7 +284,6 @@ async def update_benchmark(benchmark_id: int, benchmark: BenchmarkCreate, db: As
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @benchmarkController.delete("/{benchmark_id}")
-@Log(title="基准测试", business_type=BusinessType.DELETE)
 async def delete_benchmark(benchmark_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = BenchmarkService(db)
@@ -308,7 +300,7 @@ async def get_benchmark_history(
     try:
         service = BenchmarkService(db)
         result = await service.get_history_list(benchmark_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -327,7 +319,6 @@ async def get_nodes(topology_id: Optional[int] = Query(None), db: AsyncSession =
         return ResponseUtil.error(msg=str(e))
 
 @topologyNodeController.post("/nodes")
-@Log(title="拓扑节点", business_type=BusinessType.INSERT)
 async def add_node(node: TopologyNodeCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = TopologyNodeService(db)
@@ -340,7 +331,6 @@ async def add_node(node: TopologyNodeCreate, db: AsyncSession = Depends(get_db))
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @topologyNodeController.put("/nodes/{node_id}")
-@Log(title="拓扑节点", business_type=BusinessType.UPDATE)
 async def update_node(node_id: int, node: TopologyNodeCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = TopologyNodeService(db)
@@ -355,7 +345,6 @@ async def update_node(node_id: int, node: TopologyNodeCreate, db: AsyncSession =
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @topologyNodeController.delete("/nodes/{node_id}")
-@Log(title="拓扑节点", business_type=BusinessType.DELETE)
 async def delete_node(node_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = TopologyNodeService(db)
@@ -374,7 +363,6 @@ async def get_edges(topology_id: Optional[int] = Query(None), db: AsyncSession =
         return ResponseUtil.error(msg=str(e))
 
 @topologyNodeController.post("/edges")
-@Log(title="拓扑边", business_type=BusinessType.INSERT)
 async def add_edge(edge: TopologyEdgeCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = TopologyNodeService(db)
@@ -384,7 +372,6 @@ async def add_edge(edge: TopologyEdgeCreate, db: AsyncSession = Depends(get_db))
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @topologyNodeController.delete("/edges/{edge_id}")
-@Log(title="拓扑边", business_type=BusinessType.DELETE)
 async def delete_edge(edge_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = TopologyNodeService(db)
@@ -415,7 +402,7 @@ async def get_health_check_list(
     try:
         service = DeviceHealthCheckService(db)
         result = await service.get_check_list(page, page_size, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -429,7 +416,6 @@ async def get_latest_health_check(device_id: int, db: AsyncSession = Depends(get
         return ResponseUtil.error(msg=str(e))
 
 @deviceHealthCheckController.post("")
-@Log(title="设备健康", business_type=BusinessType.INSERT)
 async def add_health_check(check: DeviceHealthCheckCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DeviceHealthCheckService(db)

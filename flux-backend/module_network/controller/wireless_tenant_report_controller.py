@@ -91,7 +91,7 @@ async def get_ap_list(
     try:
         service = WirelessService(db)
         result = await service.get_ap_list(page, page_size, status, ap_group)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -116,7 +116,6 @@ async def get_ap(ap_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @wirelessController.post("/ap")
-@Log(title="无线AP管理", business_type=BusinessType.INSERT)
 async def add_ap(ap: WirelessApCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = WirelessService(db)
@@ -126,7 +125,6 @@ async def add_ap(ap: WirelessApCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @wirelessController.put("/ap/{ap_id}")
-@Log(title="无线AP管理", business_type=BusinessType.UPDATE)
 async def update_ap(ap_id: int, ap: WirelessApCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = WirelessService(db)
@@ -138,7 +136,6 @@ async def update_ap(ap_id: int, ap: WirelessApCreate, db: AsyncSession = Depends
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @wirelessController.delete("/ap/{ap_id}")
-@Log(title="无线AP管理", business_type=BusinessType.DELETE)
 async def delete_ap(ap_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = WirelessService(db)
@@ -157,7 +154,6 @@ async def get_ssid_list(is_active: Optional[bool] = Query(None), db: AsyncSessio
         return ResponseUtil.error(msg=str(e))
 
 @wirelessController.post("/ssid")
-@Log(title="无线SSID管理", business_type=BusinessType.INSERT)
 async def add_ssid(ssid: WirelessSsidCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = WirelessService(db)
@@ -167,7 +163,6 @@ async def add_ssid(ssid: WirelessSsidCreate, db: AsyncSession = Depends(get_db))
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @wirelessController.put("/ssid/{ssid_id}")
-@Log(title="无线SSID管理", business_type=BusinessType.UPDATE)
 async def update_ssid(ssid_id: int, ssid: WirelessSsidCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = WirelessService(db)
@@ -179,7 +174,6 @@ async def update_ssid(ssid_id: int, ssid: WirelessSsidCreate, db: AsyncSession =
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @wirelessController.delete("/ssid/{ssid_id}")
-@Log(title="无线SSID管理", business_type=BusinessType.DELETE)
 async def delete_ssid(ssid_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = WirelessService(db)
@@ -197,7 +191,7 @@ async def get_client_list(
     try:
         service = WirelessService(db)
         result = await service.get_client_list(page, page_size, ap_id, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -224,7 +218,7 @@ async def get_tenant_list(
     try:
         service = TenantService(db)
         result = await service.get_tenant_list(page, page_size, status, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -249,7 +243,6 @@ async def get_tenant(tenant_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @tenantController.post("")
-@Log(title="租户管理", business_type=BusinessType.INSERT)
 async def add_tenant(tenant: TenantCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = TenantService(db)
@@ -259,7 +252,6 @@ async def add_tenant(tenant: TenantCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @tenantController.put("/{tenant_id}")
-@Log(title="租户管理", business_type=BusinessType.UPDATE)
 async def update_tenant(tenant_id: int, tenant: TenantCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = TenantService(db)
@@ -271,7 +263,6 @@ async def update_tenant(tenant_id: int, tenant: TenantCreate, db: AsyncSession =
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @tenantController.delete("/{tenant_id}")
-@Log(title="租户管理", business_type=BusinessType.DELETE)
 async def delete_tenant(tenant_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = TenantService(db)
@@ -281,7 +272,6 @@ async def delete_tenant(tenant_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @tenantController.post("/{tenant_id}/resources")
-@Log(title="租户管理", business_type=BusinessType.INSERT)
 async def bind_resource(tenant_id: int, resource_type: str = Query(...), resource_id: int = Query(...), db: AsyncSession = Depends(get_db)):
     try:
         service = TenantService(db)
@@ -312,7 +302,7 @@ async def get_template_list(
     try:
         service = ReportService(db)
         result = await service.get_template_list(page, page_size, report_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -326,7 +316,6 @@ async def get_all_templates(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @reportController.post("/template")
-@Log(title="报表管理", business_type=BusinessType.INSERT)
 async def add_template(template: ReportTemplateCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ReportService(db)
@@ -341,7 +330,6 @@ async def add_template(template: ReportTemplateCreate, db: AsyncSession = Depend
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @reportController.post("/generate/{template_id}")
-@Log(title="报表管理", business_type=BusinessType.INSERT)
 async def generate_report(template_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ReportService(db)
@@ -360,7 +348,7 @@ async def get_record_list(
     try:
         service = ReportService(db)
         result = await service.get_record_list(page, page_size, report_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -378,7 +366,7 @@ async def get_ztp_template_list(
     try:
         service = ZtpService(db)
         result = await service.get_template_list(page, page_size, device_type, vendor)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -392,7 +380,6 @@ async def get_all_ztp_templates(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @ztpController.post("/template")
-@Log(title="零配置部署", business_type=BusinessType.INSERT)
 async def add_ztp_template(template: ZtpTemplateCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ZtpService(db)
@@ -405,7 +392,6 @@ async def add_ztp_template(template: ZtpTemplateCreate, db: AsyncSession = Depen
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @ztpController.put("/template/{template_id}")
-@Log(title="零配置部署", business_type=BusinessType.UPDATE)
 async def update_ztp_template(template_id: int, template: ZtpTemplateCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ZtpService(db)
@@ -420,7 +406,6 @@ async def update_ztp_template(template_id: int, template: ZtpTemplateCreate, db:
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @ztpController.delete("/template/{template_id}")
-@Log(title="零配置部署", business_type=BusinessType.DELETE)
 async def delete_ztp_template(template_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ZtpService(db)
@@ -437,7 +422,7 @@ async def get_ztp_record_list(
     try:
         service = ZtpService(db)
         result = await service.get_record_list(page, page_size, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -454,7 +439,7 @@ async def get_scene_list(
     try:
         service = SimulationService(db)
         result = await service.get_scene_list(page, page_size, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -479,7 +464,6 @@ async def get_scene(scene_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @simulationController.post("/scene")
-@Log(title="网络仿真", business_type=BusinessType.INSERT)
 async def add_scene(scene: SimulationSceneCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SimulationService(db)
@@ -496,7 +480,6 @@ async def add_scene(scene: SimulationSceneCreate, db: AsyncSession = Depends(get
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @simulationController.put("/scene/{scene_id}")
-@Log(title="网络仿真", business_type=BusinessType.UPDATE)
 async def update_scene(scene_id: int, scene: SimulationSceneCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SimulationService(db)
@@ -515,7 +498,6 @@ async def update_scene(scene_id: int, scene: SimulationSceneCreate, db: AsyncSes
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @simulationController.delete("/scene/{scene_id}")
-@Log(title="网络仿真", business_type=BusinessType.DELETE)
 async def delete_scene(scene_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = SimulationService(db)
@@ -525,7 +507,6 @@ async def delete_scene(scene_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @simulationController.post("/scene/{scene_id}/run")
-@Log(title="网络仿真", business_type=BusinessType.INSERT)
 async def start_simulation(scene_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = SimulationService(db)
@@ -542,6 +523,6 @@ async def get_scene_runs(
     try:
         service = SimulationService(db)
         result = await service.get_run_list(scene_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))

@@ -34,25 +34,33 @@
 
     <!-- 数据表格 -->
     <el-table v-loading="loading" :data="taskList" border>
-      <el-table-column label="任务名称" prop="name" min-width="120" show-overflow-tooltip />
-      <el-table-column label="任务类型" prop="task_type" width="100">
+      <el-table-column label="任务名称" min-width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.name || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="任务类型" width="100">
         <template #default="{ row }">
-          <el-tag>{{ getTaskTypeLabel(row.task_type) }}</el-tag>
+          <el-tag>{{ getTaskTypeLabel(row.taskType || row.task_type) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="执行间隔" width="100">
         <template #default="{ row }">
-          {{ row.interval_minutes }} 分钟
+          {{ row.intervalMinutes || row.interval_minutes || '-' }} 分钟
         </template>
       </el-table-column>
-      <el-table-column label="SNMP Community" prop="community" width="140" />
+      <el-table-column label="SNMP Community" width="140">
+        <template #default="{ row }">{{ row.community || '-' }}</template>
+      </el-table-column>
       <el-table-column label="状态" width="80" align="center">
         <template #default="{ row }">
           <el-switch v-model="row.enabled" @change="handleToggleEnabled(row)" />
         </template>
       </el-table-column>
-      <el-table-column label="上次执行" prop="last_run_time" width="160" />
-      <el-table-column label="描述" prop="description" min-width="150" show-overflow-tooltip />
+      <el-table-column label="上次执行" width="160">
+        <template #default="{ row }">{{ row.lastRunTime || row.last_run_time || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="描述" min-width="150" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.description || '-' }}</template>
+      </el-table-column>
       <el-table-column label="操作" width="150" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link @click="handleEdit(row)">

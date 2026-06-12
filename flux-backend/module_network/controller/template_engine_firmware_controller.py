@@ -87,7 +87,7 @@ async def get_template_list(
     try:
         service = AdvancedTemplateService(db)
         result = await service.get_template_list(page, page_size, category, vendor)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -112,7 +112,6 @@ async def get_template(template_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @advancedTemplateController.post("")
-@Log(title="高级模板", business_type=BusinessType.INSERT)
 async def add_template(template: AdvancedTemplateCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AdvancedTemplateService(db)
@@ -130,7 +129,6 @@ async def add_template(template: AdvancedTemplateCreate, db: AsyncSession = Depe
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @advancedTemplateController.put("/{template_id}")
-@Log(title="高级模板", business_type=BusinessType.UPDATE)
 async def update_template(template_id: int, template: AdvancedTemplateCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AdvancedTemplateService(db)
@@ -147,7 +145,6 @@ async def update_template(template_id: int, template: AdvancedTemplateCreate, db
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @advancedTemplateController.delete("/{template_id}")
-@Log(title="高级模板", business_type=BusinessType.DELETE)
 async def delete_template(template_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AdvancedTemplateService(db)
@@ -181,7 +178,7 @@ async def get_firmware_list(
     try:
         service = FirmwareRepositoryService(db)
         result = await service.get_firmware_list(page, page_size, vendor, device_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -215,7 +212,6 @@ async def get_firmware(firmware_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @firmwareRepoController.post("")
-@Log(title="固件仓库", business_type=BusinessType.INSERT)
 async def add_firmware(firmware: FirmwareCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = FirmwareRepositoryService(db)
@@ -227,7 +223,6 @@ async def add_firmware(firmware: FirmwareCreate, db: AsyncSession = Depends(get_
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @firmwareRepoController.put("/{firmware_id}")
-@Log(title="固件仓库", business_type=BusinessType.UPDATE)
 async def update_firmware(firmware_id: int, firmware: FirmwareCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = FirmwareRepositoryService(db)
@@ -239,7 +234,6 @@ async def update_firmware(firmware_id: int, firmware: FirmwareCreate, db: AsyncS
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @firmwareRepoController.delete("/{firmware_id}")
-@Log(title="固件仓库", business_type=BusinessType.DELETE)
 async def delete_firmware(firmware_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = FirmwareRepositoryService(db)
@@ -261,7 +255,7 @@ async def get_dashboard_list(
     try:
         service = DashboardService(db)
         result = await service.get_dashboard_list(page, page_size, dashboard_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -286,7 +280,6 @@ async def get_dashboard(dashboard_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @performanceDashboardController.post("")
-@Log(title="性能仪表板", business_type=BusinessType.INSERT)
 async def add_dashboard(dashboard: DashboardCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DashboardService(db)
@@ -301,7 +294,6 @@ async def add_dashboard(dashboard: DashboardCreate, db: AsyncSession = Depends(g
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @performanceDashboardController.put("/{dashboard_id}")
-@Log(title="性能仪表板", business_type=BusinessType.UPDATE)
 async def update_dashboard(dashboard_id: int, dashboard: DashboardCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DashboardService(db)
@@ -316,7 +308,6 @@ async def update_dashboard(dashboard_id: int, dashboard: DashboardCreate, db: As
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @performanceDashboardController.delete("/{dashboard_id}")
-@Log(title="性能仪表板", business_type=BusinessType.DELETE)
 async def delete_dashboard(dashboard_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = DashboardService(db)
@@ -338,7 +329,7 @@ async def get_metric_list(
     try:
         service = MetricDefinitionService(db)
         result = await service.get_metric_list(page, page_size, category)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -352,7 +343,6 @@ async def get_all_metrics(category: Optional[str] = Query(None), db: AsyncSessio
         return ResponseUtil.error(msg=str(e))
 
 @metricDefinitionController.post("")
-@Log(title="指标定义", business_type=BusinessType.INSERT)
 async def add_metric(metric: MetricDefinitionCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = MetricDefinitionService(db)
@@ -362,7 +352,6 @@ async def add_metric(metric: MetricDefinitionCreate, db: AsyncSession = Depends(
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @metricDefinitionController.put("/{metric_id}")
-@Log(title="指标定义", business_type=BusinessType.UPDATE)
 async def update_metric(metric_id: int, metric: MetricDefinitionCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = MetricDefinitionService(db)
@@ -374,7 +363,6 @@ async def update_metric(metric_id: int, metric: MetricDefinitionCreate, db: Asyn
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @metricDefinitionController.delete("/{metric_id}")
-@Log(title="指标定义", business_type=BusinessType.DELETE)
 async def delete_metric(metric_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = MetricDefinitionService(db)
@@ -398,7 +386,7 @@ async def get_audit_list(
     try:
         service = AuditLogService(db)
         result = await service.get_audit_list(page, page_size, user_id, action, resource_type, hours)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -420,7 +408,7 @@ async def get_change_audit_list(
     try:
         service = AuditLogService(db)
         result = await service.get_change_audit_list(page, page_size, device_id, change_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -437,12 +425,11 @@ async def get_baseline_list(
     try:
         service = ConfigBaselineService(db)
         result = await service.get_baseline_list(page, page_size, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @configBaselineController.post("")
-@Log(title="配置基线", business_type=BusinessType.INSERT)
 async def add_baseline(baseline: ConfigBaselineCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigBaselineService(db)
@@ -454,7 +441,6 @@ async def add_baseline(baseline: ConfigBaselineCreate, db: AsyncSession = Depend
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @configBaselineController.put("/{baseline_id}")
-@Log(title="配置基线", business_type=BusinessType.UPDATE)
 async def update_baseline(baseline_id: int, baseline: ConfigBaselineCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigBaselineService(db)
@@ -466,7 +452,6 @@ async def update_baseline(baseline_id: int, baseline: ConfigBaselineCreate, db: 
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @configBaselineController.delete("/{baseline_id}")
-@Log(title="配置基线", business_type=BusinessType.DELETE)
 async def delete_baseline(baseline_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigBaselineService(db)
@@ -476,7 +461,6 @@ async def delete_baseline(baseline_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @configBaselineController.post("/check-drift/{device_id}")
-@Log(title="配置基线", business_type=BusinessType.UPDATE)
 async def check_drift(device_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigBaselineService(db)
@@ -496,6 +480,6 @@ async def get_drift_list(
     try:
         service = ConfigBaselineService(db)
         result = await service.get_drift_list(page, page_size, device_id, drift_detected)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))

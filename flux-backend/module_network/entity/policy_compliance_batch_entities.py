@@ -88,9 +88,9 @@ class NetBatchConfigTask(Base):
     create_time = Column(DateTime, default=datetime.utcnow, comment="创建时间")
 
 
-class NetBatchConfigDetail(Base):
-    """批量配置详情表"""
-    __tablename__ = "net_batch_config_detail"
+class NetPolicyBatchConfigDetail(Base):
+    """策略批量配置详情表"""
+    __tablename__ = "net_policy_batch_config_detail"
 
     id = Column(Integer, primary_key=True, index=True, comment="详情ID")
     task_id = Column(Integer, ForeignKey("net_batch_config_task.id"), comment="任务ID")

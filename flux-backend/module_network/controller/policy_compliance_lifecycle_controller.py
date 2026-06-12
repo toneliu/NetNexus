@@ -84,7 +84,7 @@ async def get_policy_list(
     try:
         service = SecurityPolicyService(db)
         result = await service.get_policy_list(page, page_size, policy_type, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -107,7 +107,6 @@ async def get_policy_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @securityPolicyController.post("")
-@Log(title="安全策略", business_type=BusinessType.INSERT)
 async def add_policy(policy: SecurityPolicyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SecurityPolicyService(db)
@@ -125,7 +124,6 @@ async def add_policy(policy: SecurityPolicyCreate, db: AsyncSession = Depends(ge
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @securityPolicyController.put("/{policy_id}")
-@Log(title="安全策略", business_type=BusinessType.UPDATE)
 async def update_policy(policy_id: int, policy: SecurityPolicyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SecurityPolicyService(db)
@@ -144,7 +142,6 @@ async def update_policy(policy_id: int, policy: SecurityPolicyCreate, db: AsyncS
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @securityPolicyController.delete("/{policy_id}")
-@Log(title="安全策略", business_type=BusinessType.DELETE)
 async def delete_policy(policy_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = SecurityPolicyService(db)
@@ -167,7 +164,7 @@ async def get_compliance_rule_list(
     try:
         service = CompliancePolicyService(db)
         result = await service.get_policy_list(page, page_size, category, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -190,7 +187,6 @@ async def get_compliance_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @compliancePolicyController.post("/rule")
-@Log(title="合规管理", business_type=BusinessType.INSERT)
 async def add_compliance_rule(rule: CompliancePolicyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = CompliancePolicyService(db)
@@ -202,7 +198,6 @@ async def add_compliance_rule(rule: CompliancePolicyCreate, db: AsyncSession = D
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @compliancePolicyController.put("/rule/{rule_id}")
-@Log(title="合规管理", business_type=BusinessType.UPDATE)
 async def update_compliance_rule(rule_id: int, rule: CompliancePolicyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = CompliancePolicyService(db)
@@ -214,7 +209,6 @@ async def update_compliance_rule(rule_id: int, rule: CompliancePolicyCreate, db:
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @compliancePolicyController.delete("/rule/{rule_id}")
-@Log(title="合规管理", business_type=BusinessType.DELETE)
 async def delete_compliance_rule(rule_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = CompliancePolicyService(db)
@@ -231,12 +225,11 @@ async def get_compliance_task_list(
     try:
         service = CompliancePolicyService(db)
         result = await service.get_task_list(page, page_size, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @compliancePolicyController.post("/task")
-@Log(title="合规管理", business_type=BusinessType.INSERT)
 async def add_compliance_task(task: ComplianceTaskCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = CompliancePolicyService(db)
@@ -258,7 +251,7 @@ async def get_compliance_result_list(
     try:
         service = CompliancePolicyService(db)
         result = await service.get_result_list(task_id, device_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -276,7 +269,7 @@ async def get_lifecycle_list(
     try:
         service = IpLifecycleService(db)
         result = await service.get_lifecycle_list(page, page_size, lifecycle_stage, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -301,7 +294,6 @@ async def get_lifecycle_by_ip(ip_address: str, db: AsyncSession = Depends(get_db
         return ResponseUtil.error(msg=str(e))
 
 @ipLifecycleController.post("")
-@Log(title="IP生命周期", business_type=BusinessType.INSERT)
 async def add_lifecycle(lifecycle: IpLifecycleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = IpLifecycleService(db)
@@ -311,7 +303,6 @@ async def add_lifecycle(lifecycle: IpLifecycleCreate, db: AsyncSession = Depends
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @ipLifecycleController.put("/{ip_address}")
-@Log(title="IP生命周期", business_type=BusinessType.UPDATE)
 async def update_lifecycle(ip_address: str, lifecycle: IpLifecycleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = IpLifecycleService(db)
@@ -336,7 +327,7 @@ async def get_orchestration_list(
     try:
         service = OrchestrationService(db)
         result = await service.get_orchestration_list(page, page_size, category, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -361,7 +352,6 @@ async def get_orchestration(orchestration_id: int, db: AsyncSession = Depends(ge
         return ResponseUtil.error(msg=str(e))
 
 @orchestrationController.post("")
-@Log(title="自动化编排", business_type=BusinessType.INSERT)
 async def add_orchestration(orchestration: OrchestrationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = OrchestrationService(db)
@@ -376,7 +366,6 @@ async def add_orchestration(orchestration: OrchestrationCreate, db: AsyncSession
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @orchestrationController.put("/{orchestration_id}")
-@Log(title="自动化编排", business_type=BusinessType.UPDATE)
 async def update_orchestration(orchestration_id: int, orchestration: OrchestrationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = OrchestrationService(db)
@@ -393,7 +382,6 @@ async def update_orchestration(orchestration_id: int, orchestration: Orchestrati
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @orchestrationController.delete("/{orchestration_id}")
-@Log(title="自动化编排", business_type=BusinessType.DELETE)
 async def delete_orchestration(orchestration_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = OrchestrationService(db)
@@ -403,7 +391,6 @@ async def delete_orchestration(orchestration_id: int, db: AsyncSession = Depends
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @orchestrationController.post("/{orchestration_id}/run")
-@Log(title="自动化编排", business_type=BusinessType.INSERT)
 async def start_orchestration_run(orchestration_id: int, input_data: dict = None, db: AsyncSession = Depends(get_db)):
     try:
         service = OrchestrationService(db)
@@ -422,7 +409,7 @@ async def get_orchestration_runs(
     try:
         service = OrchestrationService(db)
         result = await service.get_run_list(orchestration_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 

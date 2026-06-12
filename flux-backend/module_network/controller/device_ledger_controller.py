@@ -88,7 +88,7 @@ async def get_room_list(
     try:
         service = RoomService(db)
         result = await service.get_room_list(page, page_size, status, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -115,7 +115,6 @@ async def get_room(room_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @roomController.post("")
-@Log(title="机房管理", business_type=BusinessType.INSERT)
 async def add_room(room: RoomCreate, db: AsyncSession = Depends(get_db)):
     """添加机房"""
     try:
@@ -126,7 +125,6 @@ async def add_room(room: RoomCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加机房失败: {str(e)}")
 
 @roomController.put("/{room_id}")
-@Log(title="机房管理", business_type=BusinessType.UPDATE)
 async def update_room(room_id: int, room: RoomCreate, db: AsyncSession = Depends(get_db)):
     """更新机房"""
     try:
@@ -139,7 +137,6 @@ async def update_room(room_id: int, room: RoomCreate, db: AsyncSession = Depends
         return ResponseUtil.error(msg=f"更新机房失败: {str(e)}")
 
 @roomController.delete("/{room_id}")
-@Log(title="机房管理", business_type=BusinessType.DELETE)
 async def delete_room(room_id: int, db: AsyncSession = Depends(get_db)):
     """删除机房"""
     try:
@@ -169,7 +166,7 @@ async def get_cabinet_list(
     try:
         service = CabinetService(db)
         result = await service.get_cabinet_list(page, page_size, room_id, status, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -196,7 +193,6 @@ async def get_cabinet(cabinet_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @cabinetController.post("")
-@Log(title="机柜管理", business_type=BusinessType.INSERT)
 async def add_cabinet(cabinet: CabinetCreate, db: AsyncSession = Depends(get_db)):
     """添加机柜"""
     try:
@@ -207,7 +203,6 @@ async def add_cabinet(cabinet: CabinetCreate, db: AsyncSession = Depends(get_db)
         return ResponseUtil.error(msg=f"添加机柜失败: {str(e)}")
 
 @cabinetController.put("/{cabinet_id}")
-@Log(title="机柜管理", business_type=BusinessType.UPDATE)
 async def update_cabinet(cabinet_id: int, cabinet: CabinetCreate, db: AsyncSession = Depends(get_db)):
     """更新机柜"""
     try:
@@ -220,7 +215,6 @@ async def update_cabinet(cabinet_id: int, cabinet: CabinetCreate, db: AsyncSessi
         return ResponseUtil.error(msg=f"更新机柜失败: {str(e)}")
 
 @cabinetController.delete("/{cabinet_id}")
-@Log(title="机柜管理", business_type=BusinessType.DELETE)
 async def delete_cabinet(cabinet_id: int, db: AsyncSession = Depends(get_db)):
     """删除机柜"""
     try:
@@ -251,7 +245,7 @@ async def get_ledger_list(
     try:
         service = DeviceLedgerService(db)
         result = await service.get_ledger_list(page, page_size, device_type, cabinet_id, status, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -288,7 +282,6 @@ async def get_ledger(ledger_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @deviceLedgerController.post("")
-@Log(title="设备台账", business_type=BusinessType.INSERT)
 async def add_ledger(ledger: DeviceLedgerCreate, db: AsyncSession = Depends(get_db)):
     """添加台账"""
     try:
@@ -304,7 +297,6 @@ async def add_ledger(ledger: DeviceLedgerCreate, db: AsyncSession = Depends(get_
         return ResponseUtil.error(msg=f"添加设备失败: {str(e)}")
 
 @deviceLedgerController.put("/{ledger_id}")
-@Log(title="设备台账", business_type=BusinessType.UPDATE)
 async def update_ledger(ledger_id: int, ledger: DeviceLedgerCreate, db: AsyncSession = Depends(get_db)):
     """更新台账"""
     try:
@@ -317,7 +309,6 @@ async def update_ledger(ledger_id: int, ledger: DeviceLedgerCreate, db: AsyncSes
         return ResponseUtil.error(msg=f"更新设备失败: {str(e)}")
 
 @deviceLedgerController.delete("/{ledger_id}")
-@Log(title="设备台账", business_type=BusinessType.DELETE)
 async def delete_ledger(ledger_id: int, db: AsyncSession = Depends(get_db)):
     """删除台账"""
     try:
@@ -345,12 +336,11 @@ async def get_maintenance_list(
     try:
         service = DeviceLedgerService(db)
         result = await service.get_maintenance_list(device_ledger_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @maintenanceController.post("")
-@Log(title="维护记录", business_type=BusinessType.INSERT)
 async def add_maintenance(maintenance: MaintenanceCreate, db: AsyncSession = Depends(get_db)):
     """添加维护记录"""
     try:

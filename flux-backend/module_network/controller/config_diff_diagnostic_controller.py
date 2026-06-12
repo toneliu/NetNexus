@@ -85,7 +85,7 @@ async def get_diff_list(
     try:
         service = ConfigDiffService(db)
         result = await service.get_diff_list(page, page_size, device_id, diff_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -119,7 +119,7 @@ async def get_operation_list(
     try:
         service = BatchOperationService(db)
         result = await service.get_operation_list(page, page_size, operation_type, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -135,7 +135,6 @@ async def get_operation(operation_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @batchOperationController.post("")
-@Log(title="批量操作", business_type=BusinessType.INSERT)
 async def create_operation(operation: BatchOperationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BatchOperationService(db)
@@ -151,7 +150,6 @@ async def create_operation(operation: BatchOperationCreate, db: AsyncSession = D
         return ResponseUtil.error(msg=f"创建失败: {str(e)}")
 
 @batchOperationController.delete("/{operation_id}")
-@Log(title="批量操作", business_type=BusinessType.DELETE)
 async def delete_operation(operation_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = BatchOperationService(db)
@@ -166,7 +164,6 @@ async def delete_operation(operation_id: int, db: AsyncSession = Depends(get_db)
 diagnosticController = APIRouter(prefix="/network/diagnostic", tags=["网络管理-诊断工具"])
 
 @diagnosticController.post("")
-@Log(title="诊断工具", business_type=BusinessType.INSERT)
 async def run_diagnostic(diagnostic: DiagnosticCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DiagnosticService(db)
@@ -212,7 +209,7 @@ async def get_diagnostic_list(
     try:
         service = DiagnosticService(db)
         result = await service.get_diagnostic_list(page, page_size, tool_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -230,7 +227,7 @@ async def get_asset_list(
     try:
         service = AssetService(db)
         result = await service.get_asset_list(page, page_size, asset_type, status, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -255,7 +252,6 @@ async def get_asset(asset_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @assetController.post("")
-@Log(title="资产管理", business_type=BusinessType.INSERT)
 async def add_asset(asset: AssetCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AssetService(db)
@@ -267,7 +263,6 @@ async def add_asset(asset: AssetCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @assetController.put("/{asset_id}")
-@Log(title="资产管理", business_type=BusinessType.UPDATE)
 async def update_asset(asset_id: int, asset: AssetCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AssetService(db)
@@ -279,7 +274,6 @@ async def update_asset(asset_id: int, asset: AssetCreate, db: AsyncSession = Dep
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @assetController.delete("/{asset_id}")
-@Log(title="资产管理", business_type=BusinessType.DELETE)
 async def delete_asset(asset_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AssetService(db)
@@ -311,7 +305,7 @@ async def get_articles(
     try:
         service = KnowledgeService(db)
         result = await service.get_article_list(page, page_size, category_id, keyword, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -327,7 +321,6 @@ async def get_article(article_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @knowledgeController.post("/articles")
-@Log(title="知识库", business_type=BusinessType.INSERT)
 async def add_article(article: ArticleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = KnowledgeService(db)
@@ -337,7 +330,6 @@ async def add_article(article: ArticleCreate, db: AsyncSession = Depends(get_db)
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @knowledgeController.put("/articles/{article_id}")
-@Log(title="知识库", business_type=BusinessType.UPDATE)
 async def update_article(article_id: int, article: ArticleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = KnowledgeService(db)
@@ -349,7 +341,6 @@ async def update_article(article_id: int, article: ArticleCreate, db: AsyncSessi
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @knowledgeController.delete("/articles/{article_id}")
-@Log(title="知识库", business_type=BusinessType.DELETE)
 async def delete_article(article_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = KnowledgeService(db)
@@ -372,7 +363,7 @@ async def get_snippet_list(
     try:
         service = ConfigSnippetService(db)
         result = await service.get_snippet_list(page, page_size, category, vendor)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -386,7 +377,6 @@ async def get_all_snippets(category: Optional[str] = Query(None), db: AsyncSessi
         return ResponseUtil.error(msg=str(e))
 
 @configSnippetController.post("")
-@Log(title="配置片段", business_type=BusinessType.INSERT)
 async def add_snippet(snippet: ConfigSnippetCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigSnippetService(db)
@@ -400,7 +390,6 @@ async def add_snippet(snippet: ConfigSnippetCreate, db: AsyncSession = Depends(g
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @configSnippetController.put("/{snippet_id}")
-@Log(title="配置片段", business_type=BusinessType.UPDATE)
 async def update_snippet(snippet_id: int, snippet: ConfigSnippetCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigSnippetService(db)
@@ -415,7 +404,6 @@ async def update_snippet(snippet_id: int, snippet: ConfigSnippetCreate, db: Asyn
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @configSnippetController.delete("/{snippet_id}")
-@Log(title="配置片段", business_type=BusinessType.DELETE)
 async def delete_snippet(snippet_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigSnippetService(db)

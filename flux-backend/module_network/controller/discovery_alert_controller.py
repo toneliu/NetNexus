@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from config.get_db import get_db
 from module_network.service.discovery_alert_service import (
-    DiscoveryService, AlertService, TopologyService
+    DiscoveryService, AlertService
 )
 from module_admin.annotation.log_annotation import Log
 from config.enums import BusinessType
@@ -39,12 +39,11 @@ async def get_discovery_list(
     try:
         service = DiscoveryService(db)
         result = await service.get_record_list(page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @discoveryController.post("/scan")
-@Log(title="设备发现", business_type=BusinessType.INSERT)
 async def start_scan(scan: ScanRequest, db: AsyncSession = Depends(get_db)):
     """开始扫描"""
     try:
@@ -55,7 +54,6 @@ async def start_scan(scan: ScanRequest, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"扫描失败: {str(e)}")
 
 @discoveryController.post("/add-device")
-@Log(title="设备发现", business_type=BusinessType.INSERT)
 async def add_discovered_device(device: AddDeviceRequest, db: AsyncSession = Depends(get_db)):
     """添加发现的设备"""
     try:
@@ -84,7 +82,7 @@ async def get_alert_list(
     try:
         service = AlertService(db)
         result = await service.get_alert_list(page, page_size, alert_type, alert_level, is_read, is_resolved)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -119,7 +117,6 @@ async def batch_mark_read(alert_ids: List[int], db: AsyncSession = Depends(get_d
         return ResponseUtil.error(msg=str(e))
 
 @alertController.put("/{alert_id}/resolve")
-@Log(title="告警管理", business_type=BusinessType.UPDATE)
 async def resolve_alert(alert_id: int, request: AlertResolveRequest, db: AsyncSession = Depends(get_db)):
     """解决告警"""
     try:
@@ -130,7 +127,6 @@ async def resolve_alert(alert_id: int, request: AlertResolveRequest, db: AsyncSe
         return ResponseUtil.error(msg=str(e))
 
 @alertController.post("/check")
-@Log(title="告警检查", business_type=BusinessType.OTHER)
 async def check_device_status(db: AsyncSession = Depends(get_db)):
     """检查设备状态"""
     try:
@@ -139,54 +135,3 @@ async def check_device_status(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.success(msg="设备状态检查完成")
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
-
-
-# ==================== 网络拓扑 ====================
-
-topologyController = APIRouter(prefix="/network/topology", tags=["网络管理-网络拓扑"])
-
-@topologyController.get("/list")
-async def get_topology_list(db: AsyncSession = Depends(get_db)):
-    """获取拓扑图列表"""
-    try:
-        service = TopologyService(db)
-        result = await service.get_topology_list()
-        return ResponseUtil.success(data=result)
-    except Exception as e:
-        return ResponseUtil.error(msg=str(e))
-
-@topologyController.get("/{topology_id}")
-async def get_topology(topology_id: int, db: AsyncSession = Depends(get_db)):
-    """获取拓扑图详情"""
-    try:
-        service = TopologyService(db)
-        result = await service.get_topology_by_id(topology_id)
-        if not result:
-            return ResponseUtil.error(msg="拓扑图不存在")
-        return ResponseUtil.success(data=result)
-    except Exception as e:
-        return ResponseUtil.error(msg=str(e))
-
-@topologyController.post("/generate")
-@Log(title="网络拓扑", business_type=BusinessType.INSERT)
-async def generate_topology(db: AsyncSession = Depends(get_db)):
-    """自动生成拓扑图"""
-    try:
-        service = TopologyService(db)
-        result = await service.generate_topology()
-        return ResponseUtil.success(data=result)
-    except Exception as e:
-        return ResponseUtil.error(msg=f"生成拓扑失败: {str(e)}")
-
-@topologyController.put("/{topology_id}")
-@Log(title="网络拓扑", business_type=BusinessType.UPDATE)
-async def update_topology(topology_id: int, data: dict, db: AsyncSession = Depends(get_db)):
-    """更新拓扑图"""
-    try:
-        service = TopologyService(db)
-        result = await service.update_topology(topology_id, data)
-        if not result:
-            return ResponseUtil.error(msg="拓扑图不存在")
-        return ResponseUtil.success(data=result)
-    except Exception as e:
-        return ResponseUtil.error(msg=f"更新失败: {str(e)}")

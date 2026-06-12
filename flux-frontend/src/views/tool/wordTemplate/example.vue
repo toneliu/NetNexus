@@ -135,7 +135,7 @@ const handleExportSuccess = (result) => {
 const handleExportError = (error) => {
   console.error('导出失败:', error)
 }
-</script>`
+<\/script>`
 
 const defaultDataExampleCode = `<template>
   <WordExport
@@ -166,7 +166,7 @@ const handleExportSuccess = (result) => {
 const handleExportError = (error) => {
   console.error('导出失败:', error)
 }
-</script>`
+<\/script>`
 
 const generateTestData = () => {
   testData.value = [

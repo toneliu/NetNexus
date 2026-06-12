@@ -37,22 +37,40 @@
 
     <!-- 数据表格 -->
     <el-table v-loading="loading" :data="hostList" border>
-      <el-table-column label="IP地址" prop="ip_address" width="140" />
-      <el-table-column label="MAC地址" prop="mac_address" width="150" />
-      <el-table-column label="主机名" prop="hostname" min-width="120" show-overflow-tooltip />
-      <el-table-column label="操作系统" prop="os_type" width="100" />
+      <el-table-column label="IP地址" width="140">
+        <template #default="{ row }">{{ row.ipAddress || row.ip_address || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="MAC地址" width="150">
+        <template #default="{ row }">{{ row.macAddress || row.mac_address || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="主机名" min-width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.hostname || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="操作系统" width="100">
+        <template #default="{ row }">{{ row.osType || row.os_type || '-' }}</template>
+      </el-table-column>
       <el-table-column label="状态" width="80" align="center">
         <template #default="{ row }">
-          <el-tag :type="row.is_online ? 'success' : 'danger'">
-            {{ row.is_online ? '在线' : '离线' }}
+          <el-tag :type="(row.isOnline || row.is_online) ? 'success' : 'danger'">
+            {{ (row.isOnline || row.is_online) ? '在线' : '离线' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="网关设备" prop="gateway_device_id" width="100" />
-      <el-table-column label="接入接口" prop="interface_name" width="120" />
-      <el-table-column label="VLAN" prop="vlan_id" width="80" />
-      <el-table-column label="首次发现" prop="first_seen" width="160" />
-      <el-table-column label="最后在线" prop="last_seen" width="160" />
+      <el-table-column label="网关设备" width="100">
+        <template #default="{ row }">{{ row.gatewayDeviceId || row.gateway_device_id || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="接入接口" width="120">
+        <template #default="{ row }">{{ row.interfaceName || row.interface_name || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="VLAN" width="80">
+        <template #default="{ row }">{{ row.vlanId || row.vlan_id || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="首次发现" width="160">
+        <template #default="{ row }">{{ row.firstSeen || row.first_seen || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="最后在线" width="160">
+        <template #default="{ row }">{{ row.lastSeen || row.last_seen || '-' }}</template>
+      </el-table-column>
       <el-table-column label="操作" width="150" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link @click="handleEdit(row)">

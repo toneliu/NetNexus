@@ -73,9 +73,9 @@ class NetFirmwareUpgradePlan(Base):
     update_time = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment="更新时间")
 
 
-class NetFirmwareUpgradeDetail(Base):
-    """固件升级详情表"""
-    __tablename__ = "net_firmware_upgrade_detail"
+class NetFirmwareUpgradePlanDetail(Base):
+    """固件升级计划详情表"""
+    __tablename__ = "net_firmware_upgrade_plan_detail"
 
     id = Column(Integer, primary_key=True, index=True, comment="详情ID")
     plan_id = Column(Integer, ForeignKey("net_firmware_upgrade_plan.id"), comment="计划ID")

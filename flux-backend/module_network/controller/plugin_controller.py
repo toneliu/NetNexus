@@ -20,6 +20,7 @@ class PluginCreate(BaseModel):
     device_type: Optional[str] = None
     model_pattern: Optional[str] = None
     description: Optional[str] = None
+    is_active: Optional[bool] = True
 
 class PluginBindCreate(BaseModel):
     device_id: int
@@ -31,6 +32,17 @@ class BackupCreate(BaseModel):
     device_name: Optional[str] = None
     config_content: str
     backup_type: Optional[str] = "manual"
+
+class CommandTemplateCreate(BaseModel):
+    command_key: str
+    command_name: str
+    command_text: str
+    command_type: Optional[str] = 'query'
+    expect_output: Optional[str] = None
+    parse_regex: Optional[str] = None
+    timeout: Optional[int] = 30
+    sort_order: Optional[int] = 0
+    is_active: Optional[bool] = True
 
 class InspectionTaskCreate(BaseModel):
     name: str
@@ -56,7 +68,7 @@ async def get_plugin_list(
     try:
         service = PluginService(db)
         result = await service.get_plugin_list(page, page_size, vendor, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -70,30 +82,27 @@ async def get_all_plugins(db: AsyncSession = Depends(get_db)):
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
-@pluginController.get("/{plugin_id}")
-async def get_plugin(plugin_id: int, db: AsyncSession = Depends(get_db)):
-    """获取插件详情"""
+@pluginController.get("/commands/all")
+async def get_all_commands(db: AsyncSession = Depends(get_db)):
+    """获取所有命令（扁平列表）"""
     try:
         service = PluginService(db)
-        plugin = await service.get_plugin_by_id(plugin_id)
-        if not plugin:
-            return ResponseUtil.error(msg="插件不存在")
-        return ResponseUtil.success(data=plugin)
-    except Exception as e:
-        return ResponseUtil.error(msg=str(e))
-
-@pluginController.get("/{plugin_id}/commands")
-async def get_plugin_commands(plugin_id: int, db: AsyncSession = Depends(get_db)):
-    """获取插件的命令列表"""
-    try:
-        service = PluginService(db)
-        commands = await service.get_commands_by_plugin(plugin_id)
+        commands = await service.get_all_commands_flat()
         return ResponseUtil.success(data=commands)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
+@pluginController.post("/seed")
+async def seed_default_plugins(db: AsyncSession = Depends(get_db)):
+    """初始化默认插件数据"""
+    try:
+        service = PluginService(db)
+        result = await service.seed_default_plugins()
+        return ResponseUtil.success(data=result)
+    except Exception as e:
+        return ResponseUtil.error(msg=f"初始化失败: {str(e)}")
+
 @pluginController.post("")
-@Log(title="插件管理", business_type=BusinessType.INSERT)
 async def add_plugin(plugin: PluginCreate, db: AsyncSession = Depends(get_db)):
     """添加插件"""
     try:
@@ -104,7 +113,6 @@ async def add_plugin(plugin: PluginCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加插件失败: {str(e)}")
 
 @pluginController.post("/bind")
-@Log(title="插件绑定", business_type=BusinessType.INSERT)
 async def bind_device_plugin(bind: PluginBindCreate, db: AsyncSession = Depends(get_db)):
     """绑定设备插件"""
     try:
@@ -136,6 +144,82 @@ async def get_device_command(device_id: int, command_key: str, db: AsyncSession 
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
+@pluginController.get("/{plugin_id}")
+async def get_plugin(plugin_id: int, db: AsyncSession = Depends(get_db)):
+    """获取插件详情"""
+    try:
+        service = PluginService(db)
+        plugin = await service.get_plugin_by_id(plugin_id)
+        if not plugin:
+            return ResponseUtil.error(msg="插件不存在")
+        return ResponseUtil.success(data=plugin)
+    except Exception as e:
+        return ResponseUtil.error(msg=str(e))
+
+@pluginController.put("/{plugin_id}")
+async def update_plugin(plugin_id: int, plugin: PluginCreate, db: AsyncSession = Depends(get_db)):
+    """更新插件"""
+    try:
+        service = PluginService(db)
+        result = await service.update_plugin(plugin_id, plugin.model_dump(exclude_unset=True))
+        if not result:
+            return ResponseUtil.error(msg="插件不存在")
+        return ResponseUtil.success(data=result)
+    except Exception as e:
+        return ResponseUtil.error(msg=f"更新插件失败: {str(e)}")
+
+@pluginController.delete("/{plugin_id}")
+async def delete_plugin(plugin_id: int, db: AsyncSession = Depends(get_db)):
+    """删除插件"""
+    try:
+        service = PluginService(db)
+        await service.delete_plugin(plugin_id)
+        return ResponseUtil.success(msg="删除成功")
+    except Exception as e:
+        return ResponseUtil.error(msg=f"删除失败: {str(e)}")
+
+@pluginController.get("/{plugin_id}/commands")
+async def get_plugin_commands(plugin_id: int, db: AsyncSession = Depends(get_db)):
+    """获取插件的命令列表"""
+    try:
+        service = PluginService(db)
+        commands = await service.get_commands_by_plugin(plugin_id)
+        return ResponseUtil.success(data=commands)
+    except Exception as e:
+        return ResponseUtil.error(msg=str(e))
+
+@pluginController.post("/{plugin_id}/commands")
+async def add_command(plugin_id: int, command: CommandTemplateCreate, db: AsyncSession = Depends(get_db)):
+    """添加命令模板"""
+    try:
+        service = PluginService(db)
+        result = await service.add_command(plugin_id, command.model_dump())
+        return ResponseUtil.success(data=result)
+    except Exception as e:
+        return ResponseUtil.error(msg=f"添加命令失败: {str(e)}")
+
+@pluginController.put("/commands/{command_id}")
+async def update_command(command_id: int, command: CommandTemplateCreate, db: AsyncSession = Depends(get_db)):
+    """更新命令模板"""
+    try:
+        service = PluginService(db)
+        result = await service.update_command(command_id, command.model_dump(exclude_unset=True))
+        if not result:
+            return ResponseUtil.error(msg="命令不存在")
+        return ResponseUtil.success(data=result)
+    except Exception as e:
+        return ResponseUtil.error(msg=f"更新命令失败: {str(e)}")
+
+@pluginController.delete("/commands/{command_id}")
+async def delete_command(command_id: int, db: AsyncSession = Depends(get_db)):
+    """删除命令模板"""
+    try:
+        service = PluginService(db)
+        await service.delete_command(command_id)
+        return ResponseUtil.success(msg="删除成功")
+    except Exception as e:
+        return ResponseUtil.error(msg=f"删除失败: {str(e)}")
+
 
 # ==================== 配置备份 ====================
 
@@ -152,12 +236,11 @@ async def get_backup_list(
     try:
         service = ConfigBackupService(db)
         result = await service.get_backup_list(page, page_size, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @configBackupController.post("")
-@Log(title="配置备份", business_type=BusinessType.INSERT)
 async def add_backup(backup: BackupCreate, db: AsyncSession = Depends(get_db)):
     """添加备份"""
     try:
@@ -187,6 +270,62 @@ async def compare_configs(device_id: int, db: AsyncSession = Depends(get_db)):
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
+class BatchBackupRequest(BaseModel):
+    device_ids: List[int]
+
+@configBackupController.post("/execute/{device_id}")
+async def execute_backup(device_id: int, db: AsyncSession = Depends(get_db)):
+    """执行配置备份（通过SSH）"""
+    try:
+        from module_network.dao.network_dao import NetworkDeviceDao
+        device = await NetworkDeviceDao.get_device_by_id(db, device_id)
+        if not device:
+            return ResponseUtil.error(msg="设备不存在")
+
+        device_info = {
+            'id': device.id,
+            'name': device.name,
+            'ip_address': device.ip_address,
+            'username': device.username,
+            'password': device.password,
+        }
+
+        backup_service = ConfigBackupService(db)
+        plugin_service = PluginService(db)
+        result = await backup_service.execute_backup(device_id, device_info, plugin_service)
+        return ResponseUtil.success(data=result)
+    except Exception as e:
+        return ResponseUtil.error(msg=f"备份失败: {str(e)}")
+
+@configBackupController.post("/batch-execute")
+async def batch_execute_backup(request: BatchBackupRequest, db: AsyncSession = Depends(get_db)):
+    """批量执行配置备份"""
+    try:
+        from module_network.dao.network_dao import NetworkDeviceDao
+        device_list = []
+        for device_id in request.device_ids:
+            device = await NetworkDeviceDao.get_device_by_id(db, device_id)
+            if device:
+                device_list.append({
+                    'id': device.id,
+                    'name': device.name,
+                    'ip_address': device.ip_address,
+                    'username': device.username,
+                    'password': device.password,
+                })
+
+        if not device_list:
+            return ResponseUtil.error(msg="未找到有效设备")
+
+        backup_service = ConfigBackupService(db)
+        plugin_service = PluginService(db)
+        result = await backup_service.batch_backup(
+            request.device_ids, device_list, plugin_service
+        )
+        return ResponseUtil.success(data=result)
+    except Exception as e:
+        return ResponseUtil.error(msg=f"批量备份失败: {str(e)}")
+
 
 # ==================== 巡检管理 ====================
 
@@ -203,12 +342,11 @@ async def get_task_list(
     try:
         service = InspectionService(db)
         result = await service.get_task_list(page, page_size, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @inspectionController.post("/task")
-@Log(title="巡检任务", business_type=BusinessType.INSERT)
 async def add_task(task: InspectionTaskCreate, db: AsyncSession = Depends(get_db)):
     """添加巡检任务"""
     try:
@@ -234,9 +372,66 @@ async def get_record_list(
     try:
         service = InspectionService(db)
         result = await service.get_record_list(page, page_size, device_id, task_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
+
+class InspectionExecuteRequest(BaseModel):
+    device_id: int
+
+@inspectionController.post("/task/{task_id}/execute")
+async def execute_inspection(task_id: int, request: InspectionExecuteRequest, db: AsyncSession = Depends(get_db)):
+    """执行巡检任务"""
+    try:
+        from module_network.dao.network_dao import NetworkDeviceDao
+        device = await NetworkDeviceDao.get_device_by_id(db, request.device_id)
+        if not device:
+            return ResponseUtil.error(msg="设备不存在")
+
+        device_info = {
+            'id': device.id,
+            'name': device.name,
+            'ip_address': device.ip_address,
+            'username': device.username,
+            'password': device.password,
+        }
+
+        inspection_service = InspectionService(db)
+        plugin_service = PluginService(db)
+        result = await inspection_service.execute_inspection(task_id, device_info, plugin_service)
+        return ResponseUtil.success(data=result)
+    except Exception as e:
+        return ResponseUtil.error(msg=f"巡检执行失败: {str(e)}")
+
+class BatchInspectionRequest(BaseModel):
+    device_ids: List[int]
+
+@inspectionController.post("/task/{task_id}/batch-execute")
+async def batch_execute_inspection(task_id: int, request: BatchInspectionRequest, db: AsyncSession = Depends(get_db)):
+    """批量执行巡检任务"""
+    try:
+        from module_network.dao.network_dao import NetworkDeviceDao
+        device_list = []
+        for device_id in request.device_ids:
+            device = await NetworkDeviceDao.get_device_by_id(db, device_id)
+            if device:
+                device_list.append({
+                    'id': device.id,
+                    'name': device.name,
+                    'ip_address': device.ip_address,
+                    'username': device.username,
+                    'password': device.password,
+                })
+
+        if not device_list:
+            return ResponseUtil.error(msg="未找到有效设备")
+
+        inspection_service = InspectionService(db)
+        plugin_service = PluginService(db)
+        result = await inspection_service.batch_execute_inspection(task_id, device_list, plugin_service)
+        return ResponseUtil.success(data=result)
+    except Exception as e:
+        return ResponseUtil.error(msg=f"批量巡检失败: {str(e)}")
 
 
 # ==================== 流量监控 ====================

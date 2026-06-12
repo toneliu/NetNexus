@@ -88,7 +88,7 @@ async def get_neighbors(
     try:
         service = LldpService(db)
         result = await service.get_neighbor_list(device_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -120,7 +120,6 @@ async def get_neighbor_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @lldpController.post("/neighbors/{device_id}")
-@Log(title="链路发现", business_type=BusinessType.UPDATE)
 async def update_neighbors(device_id: int, neighbors: List[LldpNeighborCreate], db: AsyncSession = Depends(get_db)):
     try:
         service = LldpService(db)
@@ -143,7 +142,7 @@ async def get_monitor_list(
     try:
         service = ServiceMonitorService(db)
         result = await service.get_monitor_list(page, page_size, service_type, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -177,7 +176,6 @@ async def get_monitor(monitor_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @serviceMonitorController.post("")
-@Log(title="服务监控", business_type=BusinessType.INSERT)
 async def add_monitor(monitor: ServiceMonitorCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ServiceMonitorService(db)
@@ -187,7 +185,6 @@ async def add_monitor(monitor: ServiceMonitorCreate, db: AsyncSession = Depends(
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @serviceMonitorController.put("/{monitor_id}")
-@Log(title="服务监控", business_type=BusinessType.UPDATE)
 async def update_monitor(monitor_id: int, monitor: ServiceMonitorCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ServiceMonitorService(db)
@@ -199,7 +196,6 @@ async def update_monitor(monitor_id: int, monitor: ServiceMonitorCreate, db: Asy
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @serviceMonitorController.delete("/{monitor_id}")
-@Log(title="服务监控", business_type=BusinessType.DELETE)
 async def delete_monitor(monitor_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ServiceMonitorService(db)
@@ -216,7 +212,7 @@ async def get_monitor_logs(
     try:
         service = ServiceMonitorService(db)
         result = await service.get_check_logs(monitor_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -234,7 +230,7 @@ async def get_cable_list(
     try:
         service = CableService(db)
         result = await service.get_cable_list(page, page_size, cable_type, status, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -257,7 +253,6 @@ async def get_cable_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @cableController.post("")
-@Log(title="线缆管理", business_type=BusinessType.INSERT)
 async def add_cable(cable: CableCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = CableService(db)
@@ -267,7 +262,6 @@ async def add_cable(cable: CableCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @cableController.put("/{cable_id}")
-@Log(title="线缆管理", business_type=BusinessType.UPDATE)
 async def update_cable(cable_id: int, cable: CableCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = CableService(db)
@@ -279,7 +273,6 @@ async def update_cable(cable_id: int, cable: CableCreate, db: AsyncSession = Dep
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @cableController.delete("/{cable_id}")
-@Log(title="线缆管理", business_type=BusinessType.DELETE)
 async def delete_cable(cable_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = CableService(db)
@@ -302,7 +295,7 @@ async def get_panel_list(
     try:
         service = PatchPanelService(db)
         result = await service.get_panel_list(page, page_size, cabinet_id, panel_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -316,7 +309,6 @@ async def get_all_panels(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @patchPanelController.post("")
-@Log(title="配线架管理", business_type=BusinessType.INSERT)
 async def add_panel(panel: PatchPanelCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = PatchPanelService(db)
@@ -326,7 +318,6 @@ async def add_panel(panel: PatchPanelCreate, db: AsyncSession = Depends(get_db))
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @patchPanelController.put("/{panel_id}")
-@Log(title="配线架管理", business_type=BusinessType.UPDATE)
 async def update_panel(panel_id: int, panel: PatchPanelCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = PatchPanelService(db)
@@ -338,7 +329,6 @@ async def update_panel(panel_id: int, panel: PatchPanelCreate, db: AsyncSession 
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @patchPanelController.delete("/{panel_id}")
-@Log(title="配线架管理", business_type=BusinessType.DELETE)
 async def delete_panel(panel_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = PatchPanelService(db)
@@ -369,7 +359,7 @@ async def get_escalation_rules(
     try:
         service = AlertEscalationService(db)
         result = await service.get_rule_list(page, page_size, alert_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -383,7 +373,6 @@ async def get_all_escalation_rules(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @alertEscalationController.post("/rules")
-@Log(title="告警升级", business_type=BusinessType.INSERT)
 async def add_escalation_rule(rule: AlertEscalationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AlertEscalationService(db)
@@ -396,7 +385,6 @@ async def add_escalation_rule(rule: AlertEscalationCreate, db: AsyncSession = De
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @alertEscalationController.put("/rules/{rule_id}")
-@Log(title="告警升级", business_type=BusinessType.UPDATE)
 async def update_escalation_rule(rule_id: int, rule: AlertEscalationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AlertEscalationService(db)
@@ -411,7 +399,6 @@ async def update_escalation_rule(rule_id: int, rule: AlertEscalationCreate, db: 
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @alertEscalationController.delete("/rules/{rule_id}")
-@Log(title="告警升级", business_type=BusinessType.DELETE)
 async def delete_escalation_rule(rule_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AlertEscalationService(db)
@@ -428,7 +415,7 @@ async def get_escalation_logs(
     try:
         service = AlertEscalationService(db)
         result = await service.get_escalation_logs(page, page_size, alert_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -445,7 +432,7 @@ async def get_device_ports(
     try:
         service = PortMappingService(db)
         result = await service.get_port_list(device_id, page, page_size, oper_status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -468,7 +455,6 @@ async def get_port_stats(device_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @portMappingController.put("/{port_id}")
-@Log(title="端口映射", business_type=BusinessType.UPDATE)
 async def update_port(port_id: int, port: PortMappingCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = PortMappingService(db)
@@ -480,7 +466,6 @@ async def update_port(port_id: int, port: PortMappingCreate, db: AsyncSession = 
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @portMappingController.post("/device/{device_id}/batch")
-@Log(title="端口映射", business_type=BusinessType.UPDATE)
 async def batch_update_ports(device_id: int, ports: List[PortMappingCreate], db: AsyncSession = Depends(get_db)):
     try:
         service = PortMappingService(db)

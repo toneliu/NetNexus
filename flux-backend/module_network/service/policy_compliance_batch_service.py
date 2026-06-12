@@ -6,7 +6,7 @@ import json
 
 from module_network.entity.policy_compliance_batch_entities import (
     NetPolicyCompliance, NetComplianceExecution, NetComplianceResultDetail,
-    NetBatchConfigTask, NetBatchConfigDetail, NetPerformanceBenchmark,
+    NetBatchConfigTask, NetPolicyBatchConfigDetail, NetPerformanceBenchmark,
     NetBenchmarkHistory, NetFirmwareComparison, NetTopologyNode, NetTopologyEdge,
     NetConfigSnapshotEnhanced, NetDeviceHealthCheck
 )
@@ -160,7 +160,7 @@ class BatchConfigService:
 
         # 获取详情
         result = await self.db.execute(
-            select(NetBatchConfigDetail).where(NetBatchConfigDetail.task_id == task_id)
+            select(NetPolicyBatchConfigDetail).where(NetPolicyBatchConfigDetail.task_id == task_id)
         )
         details = result.scalars().all()
         task_dict['details'] = [self._detail_to_dict(d) for d in details]
@@ -190,7 +190,7 @@ class BatchConfigService:
 
     async def delete_task(self, task_id: int) -> bool:
         """删除任务"""
-        await self.db.execute(delete(NetBatchConfigDetail).where(NetBatchConfigDetail.task_id == task_id))
+        await self.db.execute(delete(NetPolicyBatchConfigDetail).where(NetPolicyBatchConfigDetail.task_id == task_id))
         await self.db.execute(delete(NetBatchConfigTask).where(NetBatchConfigTask.id == task_id))
         await self.db.commit()
         return True
@@ -207,7 +207,7 @@ class BatchConfigService:
             'end_time': task.end_time.strftime('%Y-%m-%d %H:%M:%S') if task.end_time else None,
         }
 
-    def _detail_to_dict(self, detail: NetBatchConfigDetail) -> Dict:
+    def _detail_to_dict(self, detail: NetPolicyBatchConfigDetail) -> Dict:
         return {
             'id': detail.id, 'task_id': detail.task_id, 'device_id': detail.device_id,
             'device_name': detail.device_name, 'device_ip': detail.device_ip,

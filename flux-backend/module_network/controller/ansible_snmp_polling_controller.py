@@ -93,7 +93,7 @@ async def get_ansible_configs(
     try:
         service = AnsibleService(db)
         result = await service.get_config_list(page, page_size, ansible_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -107,7 +107,6 @@ async def get_all_ansible_configs(ansible_type: Optional[str] = Query(None), db:
         return ResponseUtil.error(msg=str(e))
 
 @ansibleController.post("/configs")
-@Log(title="Ansible管理", business_type=BusinessType.INSERT)
 async def add_ansible_config(config: AnsibleConfigCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AnsibleService(db)
@@ -121,7 +120,6 @@ async def add_ansible_config(config: AnsibleConfigCreate, db: AsyncSession = Dep
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @ansibleController.put("/configs/{config_id}")
-@Log(title="Ansible管理", business_type=BusinessType.UPDATE)
 async def update_ansible_config(config_id: int, config: AnsibleConfigCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AnsibleService(db)
@@ -136,7 +134,6 @@ async def update_ansible_config(config_id: int, config: AnsibleConfigCreate, db:
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @ansibleController.delete("/configs/{config_id}")
-@Log(title="Ansible管理", business_type=BusinessType.DELETE)
 async def delete_ansible_config(config_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AnsibleService(db)
@@ -146,7 +143,6 @@ async def delete_ansible_config(config_id: int, db: AsyncSession = Depends(get_d
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @ansibleController.post("/execute/{config_id}")
-@Log(title="Ansible管理", business_type=BusinessType.INSERT)
 async def execute_ansible_playbook(config_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AnsibleService(db)
@@ -165,7 +161,7 @@ async def get_ansible_executions(
     try:
         service = AnsibleService(db)
         result = await service.get_execution_list(page, page_size, config_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -183,7 +179,7 @@ async def get_polling_list(
     try:
         service = SnmpPollingService(db)
         result = await service.get_polling_list(page, page_size, device_id, polling_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -197,7 +193,6 @@ async def get_all_pollings(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @snmpPollingController.post("")
-@Log(title="SNMP轮询", business_type=BusinessType.INSERT)
 async def add_polling(polling: SnmpPollingCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SnmpPollingService(db)
@@ -207,7 +202,6 @@ async def add_polling(polling: SnmpPollingCreate, db: AsyncSession = Depends(get
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @snmpPollingController.put("/{polling_id}")
-@Log(title="SNMP轮询", business_type=BusinessType.UPDATE)
 async def update_polling(polling_id: int, polling: SnmpPollingCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SnmpPollingService(db)
@@ -219,7 +213,6 @@ async def update_polling(polling_id: int, polling: SnmpPollingCreate, db: AsyncS
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @snmpPollingController.delete("/{polling_id}")
-@Log(title="SNMP轮询", business_type=BusinessType.DELETE)
 async def delete_polling(polling_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = SnmpPollingService(db)
@@ -236,7 +229,7 @@ async def get_polling_results(
     try:
         service = SnmpPollingService(db)
         result = await service.get_result_list(polling_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -253,12 +246,11 @@ async def get_rollback_list(
     try:
         service = ConfigRollbackService(db)
         result = await service.get_rollback_list(page, page_size, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @configRollbackController.post("")
-@Log(title="配置回滚", business_type=BusinessType.INSERT)
 async def create_rollback(rollback: ConfigRollbackCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigRollbackService(db)
@@ -270,7 +262,6 @@ async def create_rollback(rollback: ConfigRollbackCreate, db: AsyncSession = Dep
         return ResponseUtil.error(msg=f"创建失败: {str(e)}")
 
 @configRollbackController.post("/{rollback_id}/execute")
-@Log(title="配置回滚", business_type=BusinessType.UPDATE)
 async def execute_rollback(rollback_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigRollbackService(db)
@@ -294,7 +285,7 @@ async def get_backup_schedule_list(
     try:
         service = BackupScheduleService(db)
         result = await service.get_schedule_list(page, page_size, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -308,7 +299,6 @@ async def get_all_backup_schedules(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @backupScheduleController.post("")
-@Log(title="备份计划", business_type=BusinessType.INSERT)
 async def add_backup_schedule(schedule: BackupScheduleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BackupScheduleService(db)
@@ -322,7 +312,6 @@ async def add_backup_schedule(schedule: BackupScheduleCreate, db: AsyncSession =
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @backupScheduleController.put("/{schedule_id}")
-@Log(title="备份计划", business_type=BusinessType.UPDATE)
 async def update_backup_schedule(schedule_id: int, schedule: BackupScheduleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BackupScheduleService(db)
@@ -337,7 +326,6 @@ async def update_backup_schedule(schedule_id: int, schedule: BackupScheduleCreat
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @backupScheduleController.delete("/{schedule_id}")
-@Log(title="备份计划", business_type=BusinessType.DELETE)
 async def delete_backup_schedule(schedule_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = BackupScheduleService(db)
@@ -355,7 +343,7 @@ async def get_backup_executions(
     try:
         service = BackupScheduleService(db)
         result = await service.get_execution_list(page, page_size, schedule_id, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -373,7 +361,7 @@ async def get_baseline_list(
     try:
         service = BaselineService(db)
         result = await service.get_baseline_list(page, page_size, device_id, metric_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -396,7 +384,6 @@ async def get_baseline_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @baselineController.post("")
-@Log(title="性能基线", business_type=BusinessType.INSERT)
 async def add_baseline(baseline: BaselineCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BaselineService(db)
@@ -406,7 +393,6 @@ async def add_baseline(baseline: BaselineCreate, db: AsyncSession = Depends(get_
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @baselineController.put("/{baseline_id}")
-@Log(title="性能基线", business_type=BusinessType.UPDATE)
 async def update_baseline(baseline_id: int, baseline: BaselineCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BaselineService(db)
@@ -418,7 +404,6 @@ async def update_baseline(baseline_id: int, baseline: BaselineCreate, db: AsyncS
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @baselineController.delete("/{baseline_id}")
-@Log(title="性能基线", business_type=BusinessType.DELETE)
 async def delete_baseline(baseline_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = BaselineService(db)
@@ -441,7 +426,7 @@ async def get_root_cause_list(
     try:
         service = RootCauseService(db)
         result = await service.get_root_cause_list(page, page_size, status, severity)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -464,7 +449,6 @@ async def get_root_cause_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @rootCauseController.post("")
-@Log(title="根因分析", business_type=BusinessType.INSERT)
 async def add_root_cause(cause: RootCauseCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = RootCauseService(db)
@@ -478,7 +462,6 @@ async def add_root_cause(cause: RootCauseCreate, db: AsyncSession = Depends(get_
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @rootCauseController.put("/{cause_id}")
-@Log(title="根因分析", business_type=BusinessType.UPDATE)
 async def update_root_cause(cause_id: int, cause: RootCauseCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = RootCauseService(db)

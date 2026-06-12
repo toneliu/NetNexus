@@ -83,7 +83,6 @@ async def get_port_stats(device_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @portStatusController.put("/{port_id}")
-@Log(title="端口状态", business_type=BusinessType.UPDATE)
 async def update_port(port_id: int, port: PortStatusUpdate, db: AsyncSession = Depends(get_db)):
     try:
         service = PortStatusService(db)
@@ -120,7 +119,7 @@ async def get_alert_rules(
     try:
         service = AlertRuleEngineService(db)
         result = await service.get_rule_list(page, page_size, rule_type, category)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -134,7 +133,6 @@ async def get_all_alert_rules(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @alertRuleEngineController.post("/rules")
-@Log(title="告警规则", business_type=BusinessType.INSERT)
 async def add_alert_rule(rule: AlertRuleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AlertRuleEngineService(db)
@@ -150,7 +148,6 @@ async def add_alert_rule(rule: AlertRuleCreate, db: AsyncSession = Depends(get_d
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @alertRuleEngineController.put("/rules/{rule_id}")
-@Log(title="告警规则", business_type=BusinessType.UPDATE)
 async def update_alert_rule(rule_id: int, rule: AlertRuleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AlertRuleEngineService(db)
@@ -167,7 +164,6 @@ async def update_alert_rule(rule_id: int, rule: AlertRuleCreate, db: AsyncSessio
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @alertRuleEngineController.delete("/rules/{rule_id}")
-@Log(title="告警规则", business_type=BusinessType.DELETE)
 async def delete_alert_rule(rule_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AlertRuleEngineService(db)
@@ -185,7 +181,7 @@ async def get_alert_history(
     try:
         service = AlertRuleEngineService(db)
         result = await service.get_alert_history(page, page_size, device_id, severity, is_resolved)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -199,7 +195,6 @@ async def get_alert_stats(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @alertRuleEngineController.put("/history/{alert_id}/resolve")
-@Log(title="告警管理", business_type=BusinessType.UPDATE)
 async def resolve_alert(alert_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AlertRuleEngineService(db)
@@ -223,7 +218,7 @@ async def get_strategy_list(
     try:
         service = BackupStrategyService(db)
         result = await service.get_strategy_list(page, page_size, strategy_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -237,7 +232,6 @@ async def get_all_strategies(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @backupStrategyController.post("")
-@Log(title="备份策略", business_type=BusinessType.INSERT)
 async def add_strategy(strategy: BackupStrategyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BackupStrategyService(db)
@@ -251,7 +245,6 @@ async def add_strategy(strategy: BackupStrategyCreate, db: AsyncSession = Depend
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @backupStrategyController.put("/{strategy_id}")
-@Log(title="备份策略", business_type=BusinessType.UPDATE)
 async def update_strategy(strategy_id: int, strategy: BackupStrategyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BackupStrategyService(db)
@@ -266,7 +259,6 @@ async def update_strategy(strategy_id: int, strategy: BackupStrategyCreate, db: 
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @backupStrategyController.delete("/{strategy_id}")
-@Log(title="备份策略", business_type=BusinessType.DELETE)
 async def delete_strategy(strategy_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = BackupStrategyService(db)
@@ -288,7 +280,7 @@ async def get_report_list(
     try:
         service = PerformanceReportService(db)
         result = await service.get_report_list(page, page_size, report_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -302,7 +294,6 @@ async def get_all_reports(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @performanceReportController.post("")
-@Log(title="性能报告", business_type=BusinessType.INSERT)
 async def add_report(report: PerformanceReportCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = PerformanceReportService(db)
@@ -318,7 +309,6 @@ async def add_report(report: PerformanceReportCreate, db: AsyncSession = Depends
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @performanceReportController.put("/{report_id}")
-@Log(title="性能报告", business_type=BusinessType.UPDATE)
 async def update_report(report_id: int, report: PerformanceReportCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = PerformanceReportService(db)
@@ -335,7 +325,6 @@ async def update_report(report_id: int, report: PerformanceReportCreate, db: Asy
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @performanceReportController.delete("/{report_id}")
-@Log(title="性能报告", business_type=BusinessType.DELETE)
 async def delete_report(report_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = PerformanceReportService(db)
@@ -345,7 +334,6 @@ async def delete_report(report_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @performanceReportController.post("/{report_id}/generate")
-@Log(title="性能报告", business_type=BusinessType.INSERT)
 async def generate_report(report_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = PerformanceReportService(db)
@@ -364,6 +352,6 @@ async def get_report_generations(
     try:
         service = PerformanceReportService(db)
         result = await service.get_generation_list(report_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))

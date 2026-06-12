@@ -75,7 +75,7 @@ async def get_vlan_list(
     try:
         service = VlanService(db)
         result = await service.get_vlan_list(page, page_size, status, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -100,7 +100,6 @@ async def get_vlan(vlan_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @vlanController.post("")
-@Log(title="VLAN管理", business_type=BusinessType.INSERT)
 async def add_vlan(vlan: VlanCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = VlanService(db)
@@ -110,7 +109,6 @@ async def add_vlan(vlan: VlanCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @vlanController.put("/{vlan_id}")
-@Log(title="VLAN管理", business_type=BusinessType.UPDATE)
 async def update_vlan(vlan_id: int, vlan: VlanCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = VlanService(db)
@@ -122,7 +120,6 @@ async def update_vlan(vlan_id: int, vlan: VlanCreate, db: AsyncSession = Depends
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @vlanController.delete("/{vlan_id}")
-@Log(title="VLAN管理", business_type=BusinessType.DELETE)
 async def delete_vlan(vlan_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = VlanService(db)
@@ -132,7 +129,6 @@ async def delete_vlan(vlan_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @vlanController.post("/{vlan_id}/ports")
-@Log(title="VLAN管理", business_type=BusinessType.INSERT)
 async def add_vlan_port(vlan_id: int, port: VlanPortCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = VlanService(db)
@@ -164,7 +160,7 @@ async def get_acl_list(
     try:
         service = AclService(db)
         result = await service.get_acl_list(page, page_size, device_id, acl_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -180,7 +176,6 @@ async def get_acl(acl_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @aclController.post("")
-@Log(title="ACL管理", business_type=BusinessType.INSERT)
 async def add_acl(acl: AclCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AclService(db)
@@ -190,7 +185,6 @@ async def add_acl(acl: AclCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @aclController.delete("/{acl_id}")
-@Log(title="ACL管理", business_type=BusinessType.DELETE)
 async def delete_acl(acl_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AclService(db)
@@ -200,7 +194,6 @@ async def delete_acl(acl_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @aclController.post("/{acl_id}/rules")
-@Log(title="ACL管理", business_type=BusinessType.INSERT)
 async def add_acl_rule(acl_id: int, rule: AclRuleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AclService(db)
@@ -212,7 +205,6 @@ async def add_acl_rule(acl_id: int, rule: AclRuleCreate, db: AsyncSession = Depe
         return ResponseUtil.error(msg=str(e))
 
 @aclController.delete("/rules/{rule_id}")
-@Log(title="ACL管理", business_type=BusinessType.DELETE)
 async def delete_acl_rule(rule_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AclService(db)
@@ -235,7 +227,7 @@ async def get_firmware_list(
     try:
         service = FirmwareService(db)
         result = await service.get_firmware_list(page, page_size, vendor, model)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -249,7 +241,6 @@ async def get_all_firmware(vendor: Optional[str] = Query(None), db: AsyncSession
         return ResponseUtil.error(msg=str(e))
 
 @firmwareController.post("")
-@Log(title="固件管理", business_type=BusinessType.INSERT)
 async def add_firmware(firmware: FirmwareCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = FirmwareService(db)
@@ -259,7 +250,6 @@ async def add_firmware(firmware: FirmwareCreate, db: AsyncSession = Depends(get_
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @firmwareController.delete("/{firmware_id}")
-@Log(title="固件管理", business_type=BusinessType.DELETE)
 async def delete_firmware(firmware_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = FirmwareService(db)
@@ -277,7 +267,7 @@ async def get_upgrade_list(
     try:
         service = FirmwareService(db)
         result = await service.get_upgrade_list(page, page_size, device_id, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -295,12 +285,11 @@ async def get_compliance_rules(
     try:
         service = ComplianceService(db)
         result = await service.get_rule_list(page, page_size, category, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @complianceController.post("/rules")
-@Log(title="合规检查", business_type=BusinessType.INSERT)
 async def add_compliance_rule(rule: ComplianceRuleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ComplianceService(db)
@@ -345,12 +334,11 @@ async def get_report_list(
     try:
         service = BandwidthReportService(db)
         result = await service.get_report_list(page, page_size, report_type, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @bandwidthReportController.post("/generate")
-@Log(title="带宽报表", business_type=BusinessType.INSERT)
 async def generate_report(device_id: int = Query(...), db: AsyncSession = Depends(get_db)):
     try:
         service = BandwidthReportService(db)

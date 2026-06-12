@@ -103,7 +103,7 @@ async def get_twin_list(
     try:
         service = DigitalTwinService(db)
         result = await service.get_twin_list(page, page_size, twin_type, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -128,7 +128,6 @@ async def get_twin(twin_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @digitalTwinController.post("")
-@Log(title="数字孪生", business_type=BusinessType.INSERT)
 async def add_twin(twin: DigitalTwinCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DigitalTwinService(db)
@@ -144,7 +143,6 @@ async def add_twin(twin: DigitalTwinCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @digitalTwinController.put("/{twin_id}")
-@Log(title="数字孪生", business_type=BusinessType.UPDATE)
 async def update_twin(twin_id: int, twin: DigitalTwinCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DigitalTwinService(db)
@@ -159,7 +157,6 @@ async def update_twin(twin_id: int, twin: DigitalTwinCreate, db: AsyncSession = 
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @digitalTwinController.delete("/{twin_id}")
-@Log(title="数字孪生", business_type=BusinessType.DELETE)
 async def delete_twin(twin_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = DigitalTwinService(db)
@@ -169,7 +166,6 @@ async def delete_twin(twin_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @digitalTwinController.post("/{twin_id}/sync")
-@Log(title="数字孪生", business_type=BusinessType.UPDATE)
 async def sync_twin(twin_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = DigitalTwinService(db)
@@ -194,7 +190,7 @@ async def get_intent_list(
     try:
         service = IntentService(db)
         result = await service.get_intent_list(page, page_size, intent_type, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -228,7 +224,6 @@ async def get_intent(intent_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @intentController.post("")
-@Log(title="意图网络", business_type=BusinessType.INSERT)
 async def add_intent(intent: IntentCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = IntentService(db)
@@ -242,7 +237,6 @@ async def add_intent(intent: IntentCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @intentController.put("/{intent_id}")
-@Log(title="意图网络", business_type=BusinessType.UPDATE)
 async def update_intent(intent_id: int, intent: IntentCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = IntentService(db)
@@ -257,7 +251,6 @@ async def update_intent(intent_id: int, intent: IntentCreate, db: AsyncSession =
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @intentController.delete("/{intent_id}")
-@Log(title="意图网络", business_type=BusinessType.DELETE)
 async def delete_intent(intent_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = IntentService(db)
@@ -267,7 +260,6 @@ async def delete_intent(intent_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @intentController.post("/{intent_id}/verify")
-@Log(title="意图网络", business_type=BusinessType.UPDATE)
 async def verify_intent(intent_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = IntentService(db)
@@ -279,7 +271,6 @@ async def verify_intent(intent_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @intentController.post("/{intent_id}/enforce")
-@Log(title="意图网络", business_type=BusinessType.INSERT)
 async def enforce_intent(intent_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = IntentService(db)
@@ -301,7 +292,7 @@ async def get_loop_list(
     try:
         service = ClosedLoopService(db)
         result = await service.get_loop_list(page, page_size, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -315,7 +306,6 @@ async def get_all_loops(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @closedLoopController.post("")
-@Log(title="闭环自动化", business_type=BusinessType.INSERT)
 async def add_loop(loop: ClosedLoopCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ClosedLoopService(db)
@@ -331,7 +321,6 @@ async def add_loop(loop: ClosedLoopCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @closedLoopController.put("/{loop_id}")
-@Log(title="闭环自动化", business_type=BusinessType.UPDATE)
 async def update_loop(loop_id: int, loop: ClosedLoopCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ClosedLoopService(db)
@@ -348,7 +337,6 @@ async def update_loop(loop_id: int, loop: ClosedLoopCreate, db: AsyncSession = D
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @closedLoopController.delete("/{loop_id}")
-@Log(title="闭环自动化", business_type=BusinessType.DELETE)
 async def delete_loop(loop_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ClosedLoopService(db)
@@ -365,7 +353,7 @@ async def get_loop_logs(
     try:
         service = ClosedLoopService(db)
         result = await service.get_log_list(loop_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -383,7 +371,7 @@ async def get_part_list(
     try:
         service = SparePartService(db)
         result = await service.get_part_list(page, page_size, category, status, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -415,7 +403,6 @@ async def get_low_stock_alerts(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @sparePartController.post("")
-@Log(title="备件管理", business_type=BusinessType.INSERT)
 async def add_part(part: SparePartCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SparePartService(db)
@@ -427,7 +414,6 @@ async def add_part(part: SparePartCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @sparePartController.put("/{part_id}")
-@Log(title="备件管理", business_type=BusinessType.UPDATE)
 async def update_part(part_id: int, part: SparePartCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = SparePartService(db)
@@ -439,7 +425,6 @@ async def update_part(part_id: int, part: SparePartCreate, db: AsyncSession = De
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @sparePartController.delete("/{part_id}")
-@Log(title="备件管理", business_type=BusinessType.DELETE)
 async def delete_part(part_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = SparePartService(db)
@@ -449,7 +434,6 @@ async def delete_part(part_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @sparePartController.post("/{part_id}/stock-in")
-@Log(title="备件管理", business_type=BusinessType.UPDATE)
 async def stock_in(part_id: int, operation: StockOperation, db: AsyncSession = Depends(get_db)):
     try:
         service = SparePartService(db)
@@ -461,7 +445,6 @@ async def stock_in(part_id: int, operation: StockOperation, db: AsyncSession = D
         return ResponseUtil.error(msg=str(e))
 
 @sparePartController.post("/{part_id}/stock-out")
-@Log(title="备件管理", business_type=BusinessType.UPDATE)
 async def stock_out(part_id: int, operation: StockOperation, db: AsyncSession = Depends(get_db)):
     try:
         service = SparePartService(db)
@@ -483,7 +466,7 @@ async def get_part_logs(
     try:
         service = SparePartService(db)
         result = await service.get_part_logs(part_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -501,7 +484,7 @@ async def get_vendor_list(
     try:
         service = VendorService(db)
         result = await service.get_vendor_list(page, page_size, vendor_type, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -535,7 +518,6 @@ async def get_vendor(vendor_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @vendorController.post("")
-@Log(title="供应商管理", business_type=BusinessType.INSERT)
 async def add_vendor(vendor: VendorCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = VendorService(db)
@@ -548,7 +530,6 @@ async def add_vendor(vendor: VendorCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @vendorController.put("/{vendor_id}")
-@Log(title="供应商管理", business_type=BusinessType.UPDATE)
 async def update_vendor(vendor_id: int, vendor: VendorCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = VendorService(db)
@@ -563,7 +544,6 @@ async def update_vendor(vendor_id: int, vendor: VendorCreate, db: AsyncSession =
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @vendorController.delete("/{vendor_id}")
-@Log(title="供应商管理", business_type=BusinessType.DELETE)
 async def delete_vendor(vendor_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = VendorService(db)
@@ -573,7 +553,6 @@ async def delete_vendor(vendor_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @vendorController.post("/{vendor_id}/contracts")
-@Log(title="供应商管理", business_type=BusinessType.INSERT)
 async def add_contract(vendor_id: int, contract: ContractCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = VendorService(db)
@@ -593,6 +572,6 @@ async def get_vendor_contracts(
     try:
         service = VendorService(db)
         result = await service.get_contract_list(vendor_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))

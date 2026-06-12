@@ -79,7 +79,7 @@ async def get_trap_list(
     try:
         service = SnmpTrapService(db)
         result = await service.get_trap_list(page, page_size, source_ip, trap_type, severity, hours)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -126,7 +126,7 @@ async def get_template_list(
     try:
         service = ConfigTemplateService(db)
         result = await service.get_template_list(page, page_size, template_type, device_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -156,7 +156,6 @@ async def get_template(template_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @configTemplateController.post("")
-@Log(title="配置模板", business_type=BusinessType.INSERT)
 async def add_template(template: ConfigTemplateCreate, db: AsyncSession = Depends(get_db)):
     """添加模板"""
     try:
@@ -171,7 +170,6 @@ async def add_template(template: ConfigTemplateCreate, db: AsyncSession = Depend
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @configTemplateController.put("/{template_id}")
-@Log(title="配置模板", business_type=BusinessType.UPDATE)
 async def update_template(template_id: int, template: ConfigTemplateCreate, db: AsyncSession = Depends(get_db)):
     """更新模板"""
     try:
@@ -187,7 +185,6 @@ async def update_template(template_id: int, template: ConfigTemplateCreate, db: 
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @configTemplateController.delete("/{template_id}")
-@Log(title="配置模板", business_type=BusinessType.DELETE)
 async def delete_template(template_id: int, db: AsyncSession = Depends(get_db)):
     """删除模板"""
     try:
@@ -226,7 +223,7 @@ async def get_workflow_list(
     try:
         service = WorkflowService(db)
         result = await service.get_workflow_list(page, page_size, trigger_type, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -253,7 +250,6 @@ async def get_workflow(workflow_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @workflowController.post("")
-@Log(title="自动化工作流", business_type=BusinessType.INSERT)
 async def add_workflow(workflow: WorkflowCreate, db: AsyncSession = Depends(get_db)):
     """添加工作流"""
     try:
@@ -269,7 +265,6 @@ async def add_workflow(workflow: WorkflowCreate, db: AsyncSession = Depends(get_
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @workflowController.put("/{workflow_id}")
-@Log(title="自动化工作流", business_type=BusinessType.UPDATE)
 async def update_workflow(workflow_id: int, workflow: WorkflowCreate, db: AsyncSession = Depends(get_db)):
     """更新工作流"""
     try:
@@ -287,7 +282,6 @@ async def update_workflow(workflow_id: int, workflow: WorkflowCreate, db: AsyncS
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @workflowController.delete("/{workflow_id}")
-@Log(title="自动化工作流", business_type=BusinessType.DELETE)
 async def delete_workflow(workflow_id: int, db: AsyncSession = Depends(get_db)):
     """删除工作流"""
     try:
@@ -298,7 +292,6 @@ async def delete_workflow(workflow_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @workflowController.post("/{workflow_id}/run")
-@Log(title="自动化工作流", business_type=BusinessType.INSERT)
 async def start_workflow_run(workflow_id: int, db: AsyncSession = Depends(get_db)):
     """启动工作流执行"""
     try:
@@ -321,7 +314,7 @@ async def get_workflow_runs(
     try:
         service = WorkflowService(db)
         result = await service.get_run_list(workflow_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -395,7 +388,7 @@ async def get_event_list(
     try:
         service = EventLogService(db)
         result = await service.get_event_list(page, page_size, event_type, severity, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 

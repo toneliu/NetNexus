@@ -92,7 +92,7 @@ async def get_collector_list(
     try:
         service = FlowCollectorService(db)
         result = await service.get_collector_list(page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -118,7 +118,6 @@ async def get_flow_stats(
         return ResponseUtil.error(msg=str(e))
 
 @flowCollectorController.post("")
-@Log(title="NetFlow采集器", business_type=BusinessType.INSERT)
 async def add_collector(collector: FlowCollectorCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = FlowCollectorService(db)
@@ -128,7 +127,6 @@ async def add_collector(collector: FlowCollectorCreate, db: AsyncSession = Depen
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @flowCollectorController.put("/{collector_id}")
-@Log(title="NetFlow采集器", business_type=BusinessType.UPDATE)
 async def update_collector(collector_id: int, collector: FlowCollectorCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = FlowCollectorService(db)
@@ -140,7 +138,6 @@ async def update_collector(collector_id: int, collector: FlowCollectorCreate, db
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @flowCollectorController.delete("/{collector_id}")
-@Log(title="NetFlow采集器", business_type=BusinessType.DELETE)
 async def delete_collector(collector_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = FlowCollectorService(db)
@@ -185,7 +182,6 @@ async def get_environment_stats(device_id: int, db: AsyncSession = Depends(get_d
         return ResponseUtil.error(msg=str(e))
 
 @deviceEnvironmentController.post("")
-@Log(title="设备环境", business_type=BusinessType.INSERT)
 async def add_environment_data(env: DeviceEnvironmentCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DeviceEnvironmentService(db)
@@ -195,7 +191,6 @@ async def add_environment_data(env: DeviceEnvironmentCreate, db: AsyncSession = 
         return ResponseUtil.error(msg=str(e))
 
 @deviceEnvironmentController.post("/batch")
-@Log(title="设备环境", business_type=BusinessType.INSERT)
 async def batch_add_environment(envs: List[DeviceEnvironmentCreate], db: AsyncSession = Depends(get_db)):
     try:
         service = DeviceEnvironmentService(db)
@@ -228,7 +223,6 @@ async def get_rack_stats(cabinet_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @rackUnitController.put("/cabinet/{cabinet_id}/unit/{unit_number}")
-@Log(title="机柜U位", business_type=BusinessType.UPDATE)
 async def update_rack_unit(cabinet_id: int, unit_number: int, unit: RackUnitUpdate, db: AsyncSession = Depends(get_db)):
     try:
         service = RackUnitService(db)
@@ -250,7 +244,7 @@ async def get_policy_list(
     try:
         service = BackupPolicyService(db)
         result = await service.get_policy_list(page, page_size, policy_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -264,7 +258,6 @@ async def get_all_policies(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @backupPolicyController.post("")
-@Log(title="备份策略", business_type=BusinessType.INSERT)
 async def add_policy(policy: BackupPolicyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BackupPolicyService(db)
@@ -278,7 +271,6 @@ async def add_policy(policy: BackupPolicyCreate, db: AsyncSession = Depends(get_
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @backupPolicyController.put("/{policy_id}")
-@Log(title="备份策略", business_type=BusinessType.UPDATE)
 async def update_policy(policy_id: int, policy: BackupPolicyCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BackupPolicyService(db)
@@ -293,7 +285,6 @@ async def update_policy(policy_id: int, policy: BackupPolicyCreate, db: AsyncSes
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @backupPolicyController.delete("/{policy_id}")
-@Log(title="备份策略", business_type=BusinessType.DELETE)
 async def delete_policy(policy_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = BackupPolicyService(db)
@@ -315,7 +306,7 @@ async def get_correlation_rules(
     try:
         service = EventCorrelationService(db)
         result = await service.get_rule_list(page, page_size, rule_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -329,7 +320,6 @@ async def get_all_correlation_rules(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @eventCorrelationController.post("/rules")
-@Log(title="事件关联", business_type=BusinessType.INSERT)
 async def add_correlation_rule(rule: EventCorrelationRuleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = EventCorrelationService(db)
@@ -343,7 +333,6 @@ async def add_correlation_rule(rule: EventCorrelationRuleCreate, db: AsyncSessio
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @eventCorrelationController.put("/rules/{rule_id}")
-@Log(title="事件关联", business_type=BusinessType.UPDATE)
 async def update_correlation_rule(rule_id: int, rule: EventCorrelationRuleCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = EventCorrelationService(db)
@@ -360,7 +349,6 @@ async def update_correlation_rule(rule_id: int, rule: EventCorrelationRuleCreate
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @eventCorrelationController.delete("/rules/{rule_id}")
-@Log(title="事件关联", business_type=BusinessType.DELETE)
 async def delete_correlation_rule(rule_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = EventCorrelationService(db)
@@ -382,7 +370,7 @@ async def get_forecast_list(
     try:
         service = CapacityForecastService(db)
         result = await service.get_forecast_list(page, page_size, resource_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -407,7 +395,6 @@ async def get_capacity_alerts(
         return ResponseUtil.error(msg=str(e))
 
 @capacityForecastController.post("")
-@Log(title="容量预测", business_type=BusinessType.INSERT)
 async def add_forecast(forecast: CapacityForecastCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = CapacityForecastService(db)

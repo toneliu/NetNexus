@@ -56,22 +56,26 @@
           <el-link type="primary" @click="handleDetail(row)">{{ row.name }}</el-link>
         </template>
       </el-table-column>
-      <el-table-column label="IP地址" prop="ip_address" width="140" />
-      <el-table-column label="设备类型" prop="device_type" width="100">
+      <el-table-column label="IP地址" width="140">
+        <template #default="{ row }">{{ row.ipAddress || row.ip_address || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="设备类型" width="100">
         <template #default="{ row }">
-          <el-tag>{{ getDeviceTypeLabel(row.device_type) }}</el-tag>
+          <el-tag>{{ getDeviceTypeLabel(row.deviceType || row.device_type) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="型号" prop="model" width="120" show-overflow-tooltip />
       <el-table-column label="位置" prop="location" width="150" show-overflow-tooltip />
       <el-table-column label="状态" width="80" align="center">
         <template #default="{ row }">
-          <el-tag :type="row.is_active ? 'success' : 'danger'">
-            {{ row.is_active ? '在线' : '离线' }}
+          <el-tag :type="(row.isActive || row.is_active) ? 'success' : 'danger'">
+            {{ (row.isActive || row.is_active) ? '在线' : '离线' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="最后在线" prop="last_seen" width="160" />
+      <el-table-column label="最后在线" width="160">
+        <template #default="{ row }">{{ row.lastSeen || row.last_seen || '-' }}</template>
+      </el-table-column>
       <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link @click="handleEdit(row)">
@@ -185,17 +189,17 @@
         <el-tab-pane label="基本信息" name="basic">
           <el-descriptions :column="2" border>
             <el-descriptions-item label="设备名称">{{ detail.name }}</el-descriptions-item>
-            <el-descriptions-item label="IP地址">{{ detail.ip_address }}</el-descriptions-item>
-            <el-descriptions-item label="设备类型">{{ getDeviceTypeLabel(detail.device_type) }}</el-descriptions-item>
+            <el-descriptions-item label="IP地址">{{ detail.ipAddress || detail.ip_address }}</el-descriptions-item>
+            <el-descriptions-item label="设备类型">{{ getDeviceTypeLabel(detail.deviceType || detail.device_type) }}</el-descriptions-item>
             <el-descriptions-item label="型号">{{ detail.model }}</el-descriptions-item>
             <el-descriptions-item label="厂商">{{ detail.vendor || '-' }}</el-descriptions-item>
             <el-descriptions-item label="位置">{{ detail.location }}</el-descriptions-item>
             <el-descriptions-item label="状态">
-              <el-tag :type="detail.is_active ? 'success' : 'danger'">
-                {{ detail.is_active ? '在线' : '离线' }}
+              <el-tag :type="(detail.isActive || detail.is_active) ? 'success' : 'danger'">
+                {{ (detail.isActive || detail.is_active) ? '在线' : '离线' }}
               </el-tag>
             </el-descriptions-item>
-            <el-descriptions-item label="最后在线">{{ detail.last_seen }}</el-descriptions-item>
+            <el-descriptions-item label="最后在线">{{ detail.lastSeen || detail.last_seen }}</el-descriptions-item>
           </el-descriptions>
         </el-tab-pane>
         <el-tab-pane label="接口信息" name="interfaces">

@@ -99,7 +99,7 @@ async def get_device_list(
     try:
         service = NetworkDeviceService(db)
         result = await service.get_device_list(page, page_size, device_type, is_active, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -116,7 +116,6 @@ async def get_device(device_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @networkDeviceController.post("")
-@Log(title="网络设备管理", business_type=BusinessType.INSERT)
 async def add_device(device: DeviceCreate, db: AsyncSession = Depends(get_db)):
     """添加设备"""
     try:
@@ -129,7 +128,6 @@ async def add_device(device: DeviceCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加设备失败: {str(e)}")
 
 @networkDeviceController.put("/{device_id}")
-@Log(title="网络设备管理", business_type=BusinessType.UPDATE)
 async def update_device(device_id: int, device: DeviceUpdate, db: AsyncSession = Depends(get_db)):
     """更新设备"""
     try:
@@ -142,7 +140,6 @@ async def update_device(device_id: int, device: DeviceUpdate, db: AsyncSession =
         return ResponseUtil.error(msg=f"更新设备失败: {str(e)}")
 
 @networkDeviceController.delete("/{device_id}")
-@Log(title="网络设备管理", business_type=BusinessType.DELETE)
 async def delete_device(device_id: int, db: AsyncSession = Depends(get_db)):
     """删除设备"""
     try:
@@ -155,7 +152,6 @@ async def delete_device(device_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除设备失败: {str(e)}")
 
 @networkDeviceController.delete("/batch/{device_ids}")
-@Log(title="网络设备管理", business_type=BusinessType.DELETE)
 async def batch_delete_devices(device_ids: str, db: AsyncSession = Depends(get_db)):
     """批量删除设备"""
     try:
@@ -203,7 +199,7 @@ async def get_host_list(
     try:
         service = NetworkHostService(db)
         result = await service.get_host_list(page, page_size, is_online, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -220,7 +216,6 @@ async def get_host_by_ip(ip_address: str, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @networkHostController.post("")
-@Log(title="终端设备管理", business_type=BusinessType.INSERT)
 async def add_host(host: HostCreate, db: AsyncSession = Depends(get_db)):
     """添加终端"""
     try:
@@ -231,7 +226,6 @@ async def add_host(host: HostCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加终端失败: {str(e)}")
 
 @networkHostController.post("/batch")
-@Log(title="终端设备管理", business_type=BusinessType.INSERT)
 async def batch_add_hosts(hosts: List[HostCreate], db: AsyncSession = Depends(get_db)):
     """批量添加终端"""
     try:
@@ -257,12 +251,11 @@ async def get_pool_list(
     try:
         service = IpPoolService(db)
         result = await service.get_pool_list(page, page_size, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @ipPoolController.post("")
-@Log(title="地址池管理", business_type=BusinessType.INSERT)
 async def add_pool(pool: IpPoolCreate, db: AsyncSession = Depends(get_db)):
     """添加地址池"""
     try:
@@ -273,7 +266,6 @@ async def add_pool(pool: IpPoolCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加地址池失败: {str(e)}")
 
 @ipPoolController.put("/{pool_id}")
-@Log(title="地址池管理", business_type=BusinessType.UPDATE)
 async def update_pool(pool_id: int, pool: IpPoolCreate, db: AsyncSession = Depends(get_db)):
     """更新地址池"""
     try:
@@ -286,7 +278,6 @@ async def update_pool(pool_id: int, pool: IpPoolCreate, db: AsyncSession = Depen
         return ResponseUtil.error(msg=f"更新地址池失败: {str(e)}")
 
 @ipPoolController.delete("/{pool_id}")
-@Log(title="地址池管理", business_type=BusinessType.DELETE)
 async def delete_pool(pool_id: int, db: AsyncSession = Depends(get_db)):
     """删除地址池"""
     try:
@@ -314,12 +305,11 @@ async def get_conflict_list(
     try:
         service = IpConflictService(db)
         result = await service.get_conflict_list(page, page_size, resolved)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @ipConflictController.put("/{conflict_id}/resolve")
-@Log(title="IP冲突管理", business_type=BusinessType.UPDATE)
 async def resolve_conflict(conflict_id: int, db: AsyncSession = Depends(get_db)):
     """解决冲突"""
     try:
@@ -357,7 +347,6 @@ async def get_connections_by_device(device_id: int, db: AsyncSession = Depends(g
         return ResponseUtil.error(msg=str(e))
 
 @deviceConnectionController.post("")
-@Log(title="设备连接管理", business_type=BusinessType.INSERT)
 async def add_connection(connection: ConnectionCreate, db: AsyncSession = Depends(get_db)):
     """添加连接"""
     try:
@@ -368,7 +357,6 @@ async def add_connection(connection: ConnectionCreate, db: AsyncSession = Depend
         return ResponseUtil.error(msg=f"添加连接失败: {str(e)}")
 
 @deviceConnectionController.delete("/{connection_id}")
-@Log(title="设备连接管理", business_type=BusinessType.DELETE)
 async def delete_connection(connection_id: int, db: AsyncSession = Depends(get_db)):
     """删除连接"""
     try:
@@ -396,12 +384,11 @@ async def get_task_list(
     try:
         service = ScheduledTaskService(db)
         result = await service.get_task_list(page, page_size, enabled)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @scheduledTaskController.post("")
-@Log(title="定时任务管理", business_type=BusinessType.INSERT)
 async def add_task(task: ScheduledTaskCreate, db: AsyncSession = Depends(get_db)):
     """添加任务"""
     try:
@@ -412,7 +399,6 @@ async def add_task(task: ScheduledTaskCreate, db: AsyncSession = Depends(get_db)
         return ResponseUtil.error(msg=f"添加任务失败: {str(e)}")
 
 @scheduledTaskController.put("/{task_id}")
-@Log(title="定时任务管理", business_type=BusinessType.UPDATE)
 async def update_task(task_id: int, task: ScheduledTaskCreate, db: AsyncSession = Depends(get_db)):
     """更新任务"""
     try:
@@ -425,7 +411,6 @@ async def update_task(task_id: int, task: ScheduledTaskCreate, db: AsyncSession 
         return ResponseUtil.error(msg=f"更新任务失败: {str(e)}")
 
 @scheduledTaskController.delete("/{task_id}")
-@Log(title="定时任务管理", business_type=BusinessType.DELETE)
 async def delete_task(task_id: int, db: AsyncSession = Depends(get_db)):
     """删除任务"""
     try:
@@ -461,3 +446,67 @@ async def get_network_health(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.success(data=health)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
+
+# ==================== 种子数据 ====================
+
+@networkDeviceController.post("/seed")
+async def seed_devices(db: AsyncSession = Depends(get_db)):
+    """初始化示例设备数据"""
+    try:
+        from module_network.entity.network_entities import NetworkDevice
+        from sqlalchemy import select, func
+
+        # 检查是否已有数据
+        existing = await db.execute(select(func.count(NetworkDevice.id)))
+        if existing.scalar() > 0:
+            return ResponseUtil.success(msg="设备数据已存在，跳过初始化")
+
+        devices_data = [
+            {
+                'name': '核心交换机-1F', 'ip_address': '192.168.1.1', 'device_type': 'switch',
+                'model': 'S5720-52X-SI', 'location': '1楼机房', 'vendor': 'Huawei',
+                'username': 'admin', 'password': 'admin@123', 'is_active': True,
+                'description': '1楼核心交换机'
+            },
+            {
+                'name': '汇聚交换机-2F', 'ip_address': '192.168.1.2', 'device_type': 'switch',
+                'model': 'S5130-52S-HI', 'location': '2楼机房', 'vendor': 'H3C',
+                'username': 'admin', 'password': 'admin@123', 'is_active': True,
+                'description': '2楼汇聚交换机'
+            },
+            {
+                'name': '接入交换机-3F', 'ip_address': '192.168.1.3', 'device_type': 'switch',
+                'model': 'Catalyst 2960', 'location': '3楼机房', 'vendor': 'Cisco',
+                'username': 'admin', 'password': 'admin@123', 'is_active': True,
+                'description': '3楼接入交换机'
+            },
+            {
+                'name': '出口路由器', 'ip_address': '192.168.1.254', 'device_type': 'router',
+                'model': 'AR2220E', 'location': '1楼机房', 'vendor': 'Huawei',
+                'username': 'admin', 'password': 'admin@123', 'is_active': True,
+                'description': '出口路由器'
+            },
+            {
+                'name': '防火墙', 'ip_address': '192.168.1.253', 'device_type': 'firewall',
+                'model': 'USG6310E', 'location': '1楼机房', 'vendor': 'Huawei',
+                'username': 'admin', 'password': 'admin@123', 'is_active': False,
+                'description': '出口防火墙（离线维护中）'
+            },
+            {
+                'name': '无线控制器', 'ip_address': '192.168.1.10', 'device_type': 'switch',
+                'model': 'AC6005', 'location': '1楼机房', 'vendor': 'Huawei',
+                'username': 'admin', 'password': 'admin@123', 'is_active': True,
+                'description': '无线AP控制器'
+            },
+        ]
+
+        created = []
+        for data in devices_data:
+            device = NetworkDevice(**data)
+            db.add(device)
+            created.append(data['name'])
+
+        await db.commit()
+        return ResponseUtil.success(msg=f"初始化完成: 创建了 {len(created)} 个设备", data=created)
+    except Exception as e:
+        return ResponseUtil.error(msg=f"初始化失败: {str(e)}")

@@ -48,11 +48,15 @@
 
     <!-- 数据表格 -->
     <el-table v-loading="loading" :data="ledgerList" border>
-      <el-table-column label="资产编号" prop="asset_code" width="120" />
-      <el-table-column label="设备名称" prop="device_name" min-width="120" show-overflow-tooltip />
+      <el-table-column label="资产编号" width="120">
+        <template #default="{ row }">{{ row.assetCode || row.asset_code || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="设备名称" min-width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.deviceName || row.device_name || '-' }}</template>
+      </el-table-column>
       <el-table-column label="设备类型" width="100">
         <template #default="{ row }">
-          <el-tag>{{ getTypeLabel(row.device_type) }}</el-tag>
+          <el-tag>{{ getTypeLabel(row.deviceType || row.device_type) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="品牌/型号" min-width="150">
@@ -60,15 +64,17 @@
           {{ row.brand ? `${row.brand} ${row.model || ''}` : row.model || '-' }}
         </template>
       </el-table-column>
-      <el-table-column label="IP地址" prop="ip_address" width="140" />
+      <el-table-column label="IP地址" width="140">
+        <template #default="{ row }">{{ row.ipAddress || row.ip_address || '-' }}</template>
+      </el-table-column>
       <el-table-column label="机柜" width="100">
         <template #default="{ row }">
-          {{ row.cabinet_id ? `机柜${row.cabinet_id}` : '-' }}
+          {{ (row.cabinetId || row.cabinet_id) ? `机柜${row.cabinetId || row.cabinet_id}` : '-' }}
         </template>
       </el-table-column>
       <el-table-column label="U位" width="80">
         <template #default="{ row }">
-          {{ row.start_u ? `${row.start_u}-${row.end_u}` : '-' }}
+          {{ (row.startU || row.start_u) ? `${row.startU || row.start_u}-${row.endU || row.end_u}` : '-' }}
         </template>
       </el-table-column>
       <el-table-column label="状态" width="100" align="center">
@@ -76,7 +82,9 @@
           <el-tag :type="getStatusType(row.status)">{{ getStatusLabel(row.status) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="负责人" prop="responsible_user_name" width="100" />
+      <el-table-column label="负责人" width="100">
+        <template #default="{ row }">{{ row.responsibleUserName || row.responsible_user_name || '-' }}</template>
+      </el-table-column>
       <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link @click="handleEdit(row)">

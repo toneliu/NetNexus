@@ -67,7 +67,7 @@ async def get_group_list(
     try:
         service = DeviceGroupService(db)
         result = await service.get_group_list(page, page_size, parent_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -92,7 +92,6 @@ async def get_all_groups(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @deviceGroupController.post("")
-@Log(title="设备分组", business_type=BusinessType.INSERT)
 async def add_group(group: DeviceGroupCreate, db: AsyncSession = Depends(get_db)):
     """添加分组"""
     try:
@@ -103,7 +102,6 @@ async def add_group(group: DeviceGroupCreate, db: AsyncSession = Depends(get_db)
         return ResponseUtil.error(msg=f"添加分组失败: {str(e)}")
 
 @deviceGroupController.put("/{group_id}")
-@Log(title="设备分组", business_type=BusinessType.UPDATE)
 async def update_group(group_id: int, group: DeviceGroupCreate, db: AsyncSession = Depends(get_db)):
     """更新分组"""
     try:
@@ -116,7 +114,6 @@ async def update_group(group_id: int, group: DeviceGroupCreate, db: AsyncSession
         return ResponseUtil.error(msg=f"更新分组失败: {str(e)}")
 
 @deviceGroupController.delete("/{group_id}")
-@Log(title="设备分组", business_type=BusinessType.DELETE)
 async def delete_group(group_id: int, db: AsyncSession = Depends(get_db)):
     """删除分组"""
     try:
@@ -129,7 +126,6 @@ async def delete_group(group_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @deviceGroupController.post("/{group_id}/devices")
-@Log(title="设备分组", business_type=BusinessType.INSERT)
 async def add_devices_to_group(group_id: int, data: GroupDeviceCreate, db: AsyncSession = Depends(get_db)):
     """添加设备到分组"""
     try:
@@ -140,7 +136,6 @@ async def add_devices_to_group(group_id: int, data: GroupDeviceCreate, db: Async
         return ResponseUtil.error(msg=str(e))
 
 @deviceGroupController.delete("/{group_id}/devices/{device_id}")
-@Log(title="设备分组", business_type=BusinessType.DELETE)
 async def remove_device_from_group(group_id: int, device_id: int, db: AsyncSession = Depends(get_db)):
     """从分组移除设备"""
     try:
@@ -161,7 +156,7 @@ async def get_group_devices(
     try:
         service = DeviceGroupService(db)
         result = await service.get_group_devices(group_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -181,12 +176,11 @@ async def get_batch_list(
     try:
         service = BatchCommandService(db)
         result = await service.get_batch_list(page, page_size, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @batchCommandController.post("")
-@Log(title="批量命令", business_type=BusinessType.INSERT)
 async def create_batch(batch: BatchCommandCreate, db: AsyncSession = Depends(get_db)):
     """创建批量命令"""
     try:
@@ -226,7 +220,7 @@ async def get_command_list(
     try:
         service = UserCommandService(db)
         result = await service.get_command_list(page, page_size, is_public=is_public)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -241,7 +235,6 @@ async def get_all_commands(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @userCommandController.post("")
-@Log(title="自定义命令", business_type=BusinessType.INSERT)
 async def add_command(command: UserCommandCreate, db: AsyncSession = Depends(get_db)):
     """添加命令"""
     try:
@@ -254,7 +247,6 @@ async def add_command(command: UserCommandCreate, db: AsyncSession = Depends(get
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @userCommandController.put("/{command_id}")
-@Log(title="自定义命令", business_type=BusinessType.UPDATE)
 async def update_command(command_id: int, command: UserCommandCreate, db: AsyncSession = Depends(get_db)):
     """更新命令"""
     try:
@@ -267,7 +259,6 @@ async def update_command(command_id: int, command: UserCommandCreate, db: AsyncS
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @userCommandController.delete("/{command_id}")
-@Log(title="自定义命令", business_type=BusinessType.DELETE)
 async def delete_command(command_id: int, db: AsyncSession = Depends(get_db)):
     """删除命令"""
     try:
@@ -293,7 +284,6 @@ async def get_tag_list(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @deviceTagController.post("")
-@Log(title="设备标签", business_type=BusinessType.INSERT)
 async def add_tag(tag: DeviceTagCreate, db: AsyncSession = Depends(get_db)):
     """添加标签"""
     try:
@@ -304,7 +294,6 @@ async def add_tag(tag: DeviceTagCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @deviceTagController.delete("/{tag_id}")
-@Log(title="设备标签", business_type=BusinessType.DELETE)
 async def delete_tag(tag_id: int, db: AsyncSession = Depends(get_db)):
     """删除标签"""
     try:
@@ -315,7 +304,6 @@ async def delete_tag(tag_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"删除失败: {str(e)}")
 
 @deviceTagController.post("/device/{device_id}")
-@Log(title="设备标签", business_type=BusinessType.INSERT)
 async def add_device_tags(device_id: int, data: DeviceTagsCreate, db: AsyncSession = Depends(get_db)):
     """添加设备标签"""
     try:
@@ -351,12 +339,11 @@ async def get_version_list(
     try:
         service = ConfigVersionService(db)
         result = await service.get_version_list(device_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @configVersionController.post("")
-@Log(title="配置版本", business_type=BusinessType.INSERT)
 async def add_version(version: ConfigVersionCreate, db: AsyncSession = Depends(get_db)):
     """添加配置版本"""
     try:

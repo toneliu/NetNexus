@@ -53,16 +53,26 @@
         <span>扫描历史</span>
       </template>
       <el-table v-loading="loading" :data="recordList" border>
-        <el-table-column label="扫描名称" prop="scan_name" min-width="150" />
-        <el-table-column label="IP范围" prop="ip_range" width="180" />
+        <el-table-column label="扫描名称" min-width="150">
+          <template #default="{ row }">{{ row.scanName || row.scan_name || '-' }}</template>
+        </el-table-column>
+        <el-table-column label="IP范围" width="180">
+          <template #default="{ row }">{{ row.ipRange || row.ip_range || '-' }}</template>
+        </el-table-column>
         <el-table-column label="扫描类型" width="100">
           <template #default="{ row }">
-            <el-tag>{{ row.scan_type }}</el-tag>
+            <el-tag>{{ row.scanType || row.scan_type }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="IP总数" prop="total_ips" width="100" />
-        <el-table-column label="发现数" prop="found_count" width="100" />
-        <el-table-column label="新增数" prop="new_count" width="100" />
+        <el-table-column label="IP总数" width="100">
+          <template #default="{ row }">{{ row.totalIps || row.total_ips || 0 }}</template>
+        </el-table-column>
+        <el-table-column label="发现数" width="100">
+          <template #default="{ row }">{{ row.foundCount || row.found_count || 0 }}</template>
+        </el-table-column>
+        <el-table-column label="新增数" width="100">
+          <template #default="{ row }">{{ row.newCount || row.new_count || 0 }}</template>
+        </el-table-column>
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
             <el-tag :type="row.status === 'completed' ? 'success' : row.status === 'failed' ? 'danger' : 'warning'">
@@ -73,7 +83,9 @@
         <el-table-column label="耗时" width="100">
           <template #default="{ row }">{{ row.duration || '-' }}秒</template>
         </el-table-column>
-        <el-table-column label="扫描时间" prop="create_time" width="180" />
+        <el-table-column label="扫描时间" width="180">
+          <template #default="{ row }">{{ row.createTime || row.create_time || '-' }}</template>
+        </el-table-column>
       </el-table>
 
       <el-pagination

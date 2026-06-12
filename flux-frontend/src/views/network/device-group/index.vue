@@ -51,16 +51,18 @@
 
           <el-table v-if="currentGroup" v-loading="loading" :data="deviceList" border>
             <el-table-column label="设备名称" prop="name" min-width="120" />
-            <el-table-column label="IP地址" prop="ip_address" width="140" />
+            <el-table-column label="IP地址" width="140">
+              <template #default="{ row }">{{ row.ipAddress || row.ip_address || '-' }}</template>
+            </el-table-column>
             <el-table-column label="设备类型" width="100">
               <template #default="{ row }">
-                <el-tag>{{ row.device_type }}</el-tag>
+                <el-tag>{{ row.deviceType || row.device_type }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column label="状态" width="80" align="center">
               <template #default="{ row }">
-                <el-tag :type="row.is_active ? 'success' : 'danger'" size="small">
-                  {{ row.is_active ? '在线' : '离线' }}
+                <el-tag :type="(row.isActive || row.is_active) ? 'success' : 'danger'" size="small">
+                  {{ (row.isActive || row.is_active) ? '在线' : '离线' }}
                 </el-tag>
               </template>
             </el-table-column>

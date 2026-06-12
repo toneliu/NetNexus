@@ -29,10 +29,18 @@
 
     <!-- 数据表格 -->
     <el-table v-loading="loading" :data="conflictList" border>
-      <el-table-column label="IP地址" prop="ip_address" width="140" />
-      <el-table-column label="MAC地址1" prop="mac_address1" width="150" />
-      <el-table-column label="MAC地址2" prop="mac_address2" width="150" />
-      <el-table-column label="冲突时间" prop="conflict_time" width="160" />
+      <el-table-column label="IP地址" width="140">
+        <template #default="{ row }">{{ row.ipAddress || row.ip_address || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="MAC地址1" width="150">
+        <template #default="{ row }">{{ row.macAddress1 || row.mac_address1 || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="MAC地址2" width="150">
+        <template #default="{ row }">{{ row.macAddress2 || row.mac_address2 || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="冲突时间" width="160">
+        <template #default="{ row }">{{ row.conflictTime || row.conflict_time || '-' }}</template>
+      </el-table-column>
       <el-table-column label="状态" width="100" align="center">
         <template #default="{ row }">
           <el-tag :type="row.resolved ? 'success' : 'danger'">
@@ -40,8 +48,12 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="解决时间" prop="resolved_time" width="160" />
-      <el-table-column label="描述" prop="description" min-width="150" show-overflow-tooltip />
+      <el-table-column label="解决时间" width="160">
+        <template #default="{ row }">{{ row.resolvedTime || row.resolved_time || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="描述" min-width="150" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.description || '-' }}</template>
+      </el-table-column>
       <el-table-column label="操作" width="120" fixed="right">
         <template #default="{ row }">
           <el-button v-if="!row.resolved" type="success" link @click="handleResolve(row)">

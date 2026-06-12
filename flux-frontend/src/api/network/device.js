@@ -229,3 +229,11 @@ export function getNetworkHealth() {
     method: 'get'
   })
 }
+
+// 初始化示例设备数据
+export function seedDevices() {
+  return request({
+    url: '/network/device/seed',
+    method: 'post'
+  })
+}

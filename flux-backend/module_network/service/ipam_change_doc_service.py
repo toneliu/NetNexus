@@ -8,7 +8,7 @@ import uuid
 
 from module_network.entity.ipam_change_doc_entities import (
     NetSubnet, NetIpAllocation, NetChangeRequest, NetChangeApproval,
-    NetDocument, NetDocumentVersion, NetConfigSnapshot, NetDashboardWidget
+    NetDocument, NetIpamDocumentVersion, NetConfigSnapshot, NetDashboardWidget
 )
 from utils.page_util import PageUtil, PageResponseModel
 
@@ -410,7 +410,7 @@ class DocumentService:
         await self.db.flush()
 
         # 保存版本
-        version = NetDocumentVersion(
+        version = NetIpamDocumentVersion(
             document_id=doc.id,
             version_no=1,
             content=doc_data.get('content'),
@@ -431,8 +431,8 @@ class DocumentService:
 
         # 获取当前最大版本号
         result = await self.db.execute(
-            select(func.max(NetDocumentVersion.version_no))
-            .where(NetDocumentVersion.document_id == doc_id)
+            select(func.max(NetIpamDocumentVersion.version_no))
+            .where(NetIpamDocumentVersion.document_id == doc_id)
         )
         max_version = result.scalar() or 0
 
@@ -441,7 +441,7 @@ class DocumentService:
                 setattr(doc, key, value)
 
         # 保存新版本
-        version = NetDocumentVersion(
+        version = NetIpamDocumentVersion(
             document_id=doc_id,
             version_no=max_version + 1,
             content=doc_data.get('content'),
@@ -456,7 +456,7 @@ class DocumentService:
 
     async def delete_document(self, doc_id: int) -> bool:
         """删除文档"""
-        await self.db.execute(delete(NetDocumentVersion).where(NetDocumentVersion.document_id == doc_id))
+        await self.db.execute(delete(NetIpamDocumentVersion).where(NetIpamDocumentVersion.document_id == doc_id))
         await self.db.execute(delete(NetDocument).where(NetDocument.id == doc_id))
         await self.db.commit()
         return True
@@ -464,8 +464,8 @@ class DocumentService:
     async def get_document_versions(self, doc_id: int) -> List[Dict]:
         """获取文档版本"""
         result = await self.db.execute(
-            select(NetDocumentVersion).where(NetDocumentVersion.document_id == doc_id)
-            .order_by(desc(NetDocumentVersion.version_no))
+            select(NetIpamDocumentVersion).where(NetIpamDocumentVersion.document_id == doc_id)
+            .order_by(desc(NetIpamDocumentVersion.version_no))
         )
         versions = result.scalars().all()
         return [self._version_to_dict(v) for v in versions]
@@ -480,7 +480,7 @@ class DocumentService:
             'update_time': doc.update_time.strftime('%Y-%m-%d %H:%M:%S') if doc.update_time else None,
         }
 
-    def _version_to_dict(self, version: NetDocumentVersion) -> Dict:
+    def _version_to_dict(self, version: NetIpamDocumentVersion) -> Dict:
         return {
             'id': version.id, 'document_id': version.document_id,
             'version_no': version.version_no,

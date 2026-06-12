@@ -89,7 +89,7 @@ async def get_score_list(
     try:
         service = HealthScoreService(db)
         result = await service.get_score_list(page, page_size, device_id, risk_level)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -103,7 +103,6 @@ async def get_device_health(device_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @healthScoreController.post("")
-@Log(title="健康评分", business_type=BusinessType.INSERT)
 async def add_score(score: HealthScoreCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = HealthScoreService(db)
@@ -140,12 +139,11 @@ async def get_prediction_list(
     try:
         service = PredictiveMaintenanceService(db)
         result = await service.get_prediction_list(page, page_size, device_id, component_type, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @predictiveMaintenanceController.post("")
-@Log(title="预测性维护", business_type=BusinessType.INSERT)
 async def add_prediction(prediction: PredictiveMaintenanceCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = PredictiveMaintenanceService(db)
@@ -189,7 +187,7 @@ async def get_rule_list(
     try:
         service = AutoRemediationService(db)
         result = await service.get_rule_list(page, page_size, trigger_type, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -203,7 +201,6 @@ async def get_all_rules(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @autoRemediationController.post("/rules")
-@Log(title="自动修复", business_type=BusinessType.INSERT)
 async def add_rule(rule: AutoRemediationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AutoRemediationService(db)
@@ -221,7 +218,6 @@ async def add_rule(rule: AutoRemediationCreate, db: AsyncSession = Depends(get_d
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @autoRemediationController.put("/rules/{rule_id}")
-@Log(title="自动修复", business_type=BusinessType.UPDATE)
 async def update_rule(rule_id: int, rule: AutoRemediationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = AutoRemediationService(db)
@@ -238,7 +234,6 @@ async def update_rule(rule_id: int, rule: AutoRemediationCreate, db: AsyncSessio
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @autoRemediationController.delete("/rules/{rule_id}")
-@Log(title="自动修复", business_type=BusinessType.DELETE)
 async def delete_rule(rule_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = AutoRemediationService(db)
@@ -284,7 +279,7 @@ async def get_audit_list(
     try:
         service = AuditTrailService(db)
         result = await service.get_audit_list(page, page_size, user_id, action_type, resource_type, hours)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -314,7 +309,7 @@ async def get_integration_list(
     try:
         service = IntegrationService(db)
         result = await service.get_integration_list(page, page_size, integration_type, is_active)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -328,7 +323,6 @@ async def get_all_integrations(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @integrationController.post("")
-@Log(title="集成管理", business_type=BusinessType.INSERT)
 async def add_integration(integration: IntegrationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = IntegrationService(db)
@@ -344,7 +338,6 @@ async def add_integration(integration: IntegrationCreate, db: AsyncSession = Dep
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @integrationController.put("/{integration_id}")
-@Log(title="集成管理", business_type=BusinessType.UPDATE)
 async def update_integration(integration_id: int, integration: IntegrationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = IntegrationService(db)
@@ -361,7 +354,6 @@ async def update_integration(integration_id: int, integration: IntegrationCreate
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @integrationController.delete("/{integration_id}")
-@Log(title="集成管理", business_type=BusinessType.DELETE)
 async def delete_integration(integration_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = IntegrationService(db)
@@ -378,7 +370,7 @@ async def get_integration_logs(
     try:
         service = IntegrationService(db)
         result = await service.get_log_list(integration_id, page, page_size)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -396,12 +388,11 @@ async def get_benchmark_list(
     try:
         service = BenchmarkService(db)
         result = await service.get_benchmark_list(page, page_size, device_id, test_type)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @benchmarkController.post("")
-@Log(title="基准测试", business_type=BusinessType.INSERT)
 async def add_benchmark(benchmark: BenchmarkCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = BenchmarkService(db)

@@ -80,7 +80,7 @@ async def get_subnet_list(
     try:
         service = IpamService(db)
         result = await service.get_subnet_list(page, page_size, parent_id, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -114,7 +114,6 @@ async def get_subnet(subnet_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @ipamController.post("/subnets")
-@Log(title="IPAM管理", business_type=BusinessType.INSERT)
 async def add_subnet(subnet: SubnetCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = IpamService(db)
@@ -124,7 +123,6 @@ async def add_subnet(subnet: SubnetCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @ipamController.put("/subnets/{subnet_id}")
-@Log(title="IPAM管理", business_type=BusinessType.UPDATE)
 async def update_subnet(subnet_id: int, subnet: SubnetCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = IpamService(db)
@@ -136,7 +134,6 @@ async def update_subnet(subnet_id: int, subnet: SubnetCreate, db: AsyncSession =
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @ipamController.delete("/subnets/{subnet_id}")
-@Log(title="IPAM管理", business_type=BusinessType.DELETE)
 async def delete_subnet(subnet_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = IpamService(db)
@@ -158,7 +155,6 @@ async def calculate_subnet(
         return ResponseUtil.error(msg=str(e))
 
 @ipamController.post("/subnets/{subnet_id}/split")
-@Log(title="IPAM管理", business_type=BusinessType.INSERT)
 async def split_subnet(subnet_id: int, new_prefix: int = Query(...), db: AsyncSession = Depends(get_db)):
     try:
         service = IpamService(db)
@@ -170,7 +166,6 @@ async def split_subnet(subnet_id: int, new_prefix: int = Query(...), db: AsyncSe
         return ResponseUtil.error(msg=str(e))
 
 @ipamController.post("/subnets/{subnet_id}/allocate")
-@Log(title="IPAM管理", business_type=BusinessType.INSERT)
 async def allocate_ip(subnet_id: int, allocation: IpAllocationCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = IpamService(db)
@@ -189,12 +184,11 @@ async def get_allocations(
     try:
         service = IpamService(db)
         result = await service.get_allocation_list(subnet_id, page, page_size, status)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
 @ipamController.delete("/allocations/{allocation_id}")
-@Log(title="IPAM管理", business_type=BusinessType.DELETE)
 async def release_ip(allocation_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = IpamService(db)
@@ -217,7 +211,7 @@ async def get_change_list(
     try:
         service = ChangeService(db)
         result = await service.get_change_list(page, page_size, status, change_type, device_id)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -242,7 +236,6 @@ async def get_change(change_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @changeController.post("")
-@Log(title="变更管理", business_type=BusinessType.INSERT)
 async def add_change(change: ChangeRequestCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ChangeService(db)
@@ -255,7 +248,6 @@ async def add_change(change: ChangeRequestCreate, db: AsyncSession = Depends(get
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @changeController.put("/{change_id}/submit")
-@Log(title="变更管理", business_type=BusinessType.UPDATE)
 async def submit_change(change_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ChangeService(db)
@@ -265,7 +257,6 @@ async def submit_change(change_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @changeController.put("/{change_id}/approve")
-@Log(title="变更管理", business_type=BusinessType.UPDATE)
 async def approve_change(change_id: int, remark: Optional[str] = None, db: AsyncSession = Depends(get_db)):
     try:
         service = ChangeService(db)
@@ -275,7 +266,6 @@ async def approve_change(change_id: int, remark: Optional[str] = None, db: Async
         return ResponseUtil.error(msg=str(e))
 
 @changeController.put("/{change_id}/reject")
-@Log(title="变更管理", business_type=BusinessType.UPDATE)
 async def reject_change(change_id: int, remark: Optional[str] = None, db: AsyncSession = Depends(get_db)):
     try:
         service = ChangeService(db)
@@ -285,7 +275,6 @@ async def reject_change(change_id: int, remark: Optional[str] = None, db: AsyncS
         return ResponseUtil.error(msg=str(e))
 
 @changeController.put("/{change_id}/complete")
-@Log(title="变更管理", business_type=BusinessType.UPDATE)
 async def complete_change(change_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = ChangeService(db)
@@ -308,7 +297,7 @@ async def get_document_list(
     try:
         service = DocumentService(db)
         result = await service.get_document_list(page, page_size, category, keyword)
-        return ResponseUtil.success(vars(result) if hasattr(result, '__dict__') else result)
+        return ResponseUtil.success(data=vars(result) if hasattr(result, "__dict__") else result)
     except Exception as e:
         return ResponseUtil.error(msg=str(e))
 
@@ -324,7 +313,6 @@ async def get_document(doc_id: int, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @documentController.post("")
-@Log(title="网络文档", business_type=BusinessType.INSERT)
 async def add_document(doc: DocumentCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DocumentService(db)
@@ -334,7 +322,6 @@ async def add_document(doc: DocumentCreate, db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=f"添加失败: {str(e)}")
 
 @documentController.put("/{doc_id}")
-@Log(title="网络文档", business_type=BusinessType.UPDATE)
 async def update_document(doc_id: int, doc: DocumentCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = DocumentService(db)
@@ -346,7 +333,6 @@ async def update_document(doc_id: int, doc: DocumentCreate, db: AsyncSession = D
         return ResponseUtil.error(msg=f"更新失败: {str(e)}")
 
 @documentController.delete("/{doc_id}")
-@Log(title="网络文档", business_type=BusinessType.DELETE)
 async def delete_document(doc_id: int, db: AsyncSession = Depends(get_db)):
     try:
         service = DocumentService(db)
@@ -370,7 +356,6 @@ async def get_document_versions(doc_id: int, db: AsyncSession = Depends(get_db))
 configDiffController = APIRouter(prefix="/network/config-diff", tags=["网络管理-配置差异"])
 
 @configDiffController.post("/snapshot")
-@Log(title="配置差异", business_type=BusinessType.INSERT)
 async def save_snapshot(snapshot: ConfigSnapshotCreate, db: AsyncSession = Depends(get_db)):
     try:
         service = ConfigDiffService(db)
@@ -417,7 +402,6 @@ async def get_widgets(db: AsyncSession = Depends(get_db)):
         return ResponseUtil.error(msg=str(e))
 
 @dashboardWidgetController.post("/widgets")
-@Log(title="仪表板", business_type=BusinessType.UPDATE)
 async def save_widgets(widgets: List[DashboardWidgetCreate], db: AsyncSession = Depends(get_db)):
     try:
         service = DashboardService(db)

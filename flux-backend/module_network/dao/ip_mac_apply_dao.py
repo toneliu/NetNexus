@@ -81,6 +81,7 @@ class IpMacApplyDao:
         await db.flush()
         if auto_commit:
             await db.commit()
+            await db.refresh(apply)
         return apply
 
     @classmethod
@@ -92,7 +93,8 @@ class IpMacApplyDao:
         await db.flush()
         if auto_commit:
             await db.commit()
-        return await cls.get_apply_by_id(db, apply_id)
+        result = await cls.get_apply_by_id(db, apply_id)
+        return result
 
     @classmethod
     async def cancel_apply(cls, db: AsyncSession, apply_id: int, auto_commit: bool = True) -> bool:
@@ -164,6 +166,7 @@ class IpMacBindDao:
         await db.flush()
         if auto_commit:
             await db.commit()
+            await db.refresh(bind)
         return bind
 
     @classmethod
@@ -175,7 +178,8 @@ class IpMacBindDao:
         await db.flush()
         if auto_commit:
             await db.commit()
-        return await cls.get_bind_by_id(db, bind_id)
+        result = await cls.get_bind_by_id(db, bind_id)
+        return result
 
     @classmethod
     async def delete_bind(cls, db: AsyncSession, bind_id: int, auto_commit: bool = True) -> bool:

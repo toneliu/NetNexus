@@ -21,6 +21,34 @@ export function addPlugin(data) {
   return request({ url: '/network/plugin', method: 'post', data })
 }
 
+export function updatePlugin(pluginId, data) {
+  return request({ url: `/network/plugin/${pluginId}`, method: 'put', data })
+}
+
+export function deletePlugin(pluginId) {
+  return request({ url: `/network/plugin/${pluginId}`, method: 'delete' })
+}
+
+export function addPluginCommand(pluginId, data) {
+  return request({ url: `/network/plugin/${pluginId}/commands`, method: 'post', data })
+}
+
+export function updatePluginCommand(commandId, data) {
+  return request({ url: `/network/plugin/commands/${commandId}`, method: 'put', data })
+}
+
+export function deletePluginCommand(commandId) {
+  return request({ url: `/network/plugin/commands/${commandId}`, method: 'delete' })
+}
+
+export function getAllCommands() {
+  return request({ url: '/network/plugin/commands/all', method: 'get' })
+}
+
+export function seedDefaultPlugins() {
+  return request({ url: '/network/plugin/seed', method: 'post' })
+}
+
 export function bindDevicePlugin(data) {
   return request({ url: '/network/plugin/bind', method: 'post', data })
 }
@@ -50,6 +78,14 @@ export function compareConfigs(deviceId) {
   return request({ url: `/network/config-backup/device/${deviceId}/compare`, method: 'get' })
 }
 
+export function executeBackup(deviceId) {
+  return request({ url: `/network/config-backup/execute/${deviceId}`, method: 'post' })
+}
+
+export function batchExecuteBackup(deviceIds) {
+  return request({ url: '/network/config-backup/batch-execute', method: 'post', data: { device_ids: deviceIds } })
+}
+
 // 巡检管理
 export function getInspectionTaskList(params) {
   return request({ url: '/network/inspection/task/list', method: 'get', params })
@@ -61,6 +97,14 @@ export function addInspectionTask(data) {
 
 export function getInspectionRecordList(params) {
   return request({ url: '/network/inspection/record/list', method: 'get', params })
+}
+
+export function executeInspection(taskId, deviceId) {
+  return request({ url: `/network/inspection/task/${taskId}/execute`, method: 'post', data: { device_id: deviceId } })
+}
+
+export function batchExecuteInspection(taskId, deviceIds) {
+  return request({ url: `/network/inspection/task/${taskId}/batch-execute`, method: 'post', data: { device_ids: deviceIds } })
 }
 
 // 流量监控

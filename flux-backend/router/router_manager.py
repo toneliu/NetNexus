@@ -41,8 +41,9 @@ from module_network.controller.plugin_controller import (
 )
 from module_network.controller.web_ssh_controller import webSshController
 from module_network.controller.discovery_alert_controller import (
-    discoveryController, alertController, topologyController
+    discoveryController, alertController
 )
+from module_network.controller.topology_controller import topologyController
 from module_network.controller.advanced_controller import (
     deviceGroupController, batchCommandController, userCommandController,
     deviceTagController, configVersionController

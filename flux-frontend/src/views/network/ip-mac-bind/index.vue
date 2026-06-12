@@ -37,14 +37,22 @@
 
     <!-- 数据表格 -->
     <el-table v-loading="loading" :data="bindList" border>
-      <el-table-column label="IP地址" prop="ip_address" width="140" />
-      <el-table-column label="MAC地址" prop="mac_address" width="150" />
-      <el-table-column label="设备名称" prop="device_name" min-width="120" show-overflow-tooltip />
-      <el-table-column label="设备位置" prop="device_location" min-width="150" show-overflow-tooltip />
+      <el-table-column label="IP地址" width="140">
+        <template #default="{ row }">{{ row.ipAddress || row.ip_address || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="MAC地址" width="150">
+        <template #default="{ row }">{{ row.macAddress || row.mac_address || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="设备名称" min-width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.deviceName || row.device_name || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="设备位置" min-width="150" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.deviceLocation || row.device_location || '-' }}</template>
+      </el-table-column>
       <el-table-column label="绑定类型" width="100">
         <template #default="{ row }">
-          <el-tag :type="row.bind_type === 'static' ? '' : 'warning'">
-            {{ row.bind_type === 'static' ? '静态' : '动态' }}
+          <el-tag :type="(row.bindType || row.bind_type) === 'static' ? '' : 'warning'">
+            {{ (row.bindType || row.bind_type) === 'static' ? '静态' : '动态' }}
           </el-tag>
         </template>
       </el-table-column>
@@ -53,7 +61,9 @@
           <el-switch v-model="row.status" active-value="active" inactive-value="inactive" @change="handleStatusChange(row)" />
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" prop="create_time" width="160" />
+      <el-table-column label="创建时间" width="160">
+        <template #default="{ row }">{{ row.createTime || row.create_time || '-' }}</template>
+      </el-table-column>
       <el-table-column label="操作" width="150" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link @click="handleEdit(row)">

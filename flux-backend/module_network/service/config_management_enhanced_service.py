@@ -6,7 +6,7 @@ import json
 
 from module_network.entity.config_management_enhanced_entities import (
     NetConfigTemplateLibrary, NetConfigSnippetLibrary, NetFirmwareUpgradePlan,
-    NetFirmwareUpgradeDetail, NetRealtimeMonitor, NetMonitorDashboard,
+    NetFirmwareUpgradePlanDetail, NetRealtimeMonitor, NetMonitorDashboard,
     NetBatchConfigJob, NetBatchConfigDetail, NetDocumentEnhanced,
     NetDocumentAttachment, NetDocumentVersion
 )
@@ -207,7 +207,7 @@ class FirmwareUpgradePlanService:
 
         # 获取详情
         result = await self.db.execute(
-            select(NetFirmwareUpgradeDetail).where(NetFirmwareUpgradeDetail.plan_id == plan_id)
+            select(NetFirmwareUpgradePlanDetail).where(NetFirmwareUpgradePlanDetail.plan_id == plan_id)
         )
         details = result.scalars().all()
         plan_dict['details'] = [self._detail_to_dict(d) for d in details]
@@ -240,7 +240,7 @@ class FirmwareUpgradePlanService:
     async def delete_plan(self, plan_id: int) -> bool:
         """删除计划"""
         await self.db.execute(
-            delete(NetFirmwareUpgradeDetail).where(NetFirmwareUpgradeDetail.plan_id == plan_id)
+            delete(NetFirmwareUpgradePlanDetail).where(NetFirmwareUpgradePlanDetail.plan_id == plan_id)
         )
         await self.db.execute(
             delete(NetFirmwareUpgradePlan).where(NetFirmwareUpgradePlan.id == plan_id)
@@ -261,7 +261,7 @@ class FirmwareUpgradePlanService:
             'end_time': plan.end_time.strftime('%Y-%m-%d %H:%M:%S') if plan.end_time else None,
         }
 
-    def _detail_to_dict(self, detail: NetFirmwareUpgradeDetail) -> Dict:
+    def _detail_to_dict(self, detail: NetFirmwareUpgradePlanDetail) -> Dict:
         return {
             'id': detail.id, 'plan_id': detail.plan_id,
             'device_id': detail.device_id, 'device_name': detail.device_name,
